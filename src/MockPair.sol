@@ -36,7 +36,7 @@ contract MockPair is Ownable {
         uint256 amount1Out,
         address indexed to
     );
-    /// @notice UniswapV2 `Sync` signature: post-event reserves. Tripwire subscribes to this one.
+    /// @notice UniswapV2 `Sync` signature: post-event reserves. Snapline subscribes to this one.
     event Sync(uint112 reserve0, uint112 reserve1);
 
     error InsufficientOutput();

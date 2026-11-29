@@ -19,8 +19,8 @@ contract DeployOrigin is Script {
         address me = vm.addr(pk);
 
         vm.startBroadcast(pk);
-        TestToken t0 = new TestToken("Tripwire Test ETH", "twETH");
-        TestToken t1 = new TestToken("Tripwire Test USD", "twUSD");
+        TestToken t0 = new TestToken("Snapline Test ETH", "snETH");
+        TestToken t1 = new TestToken("Snapline Test USD", "snUSD");
         pair = new MockPair(IERC20(address(t0)), IERC20(address(t1)));
         t0.mint(me, seed0);
         t1.mint(me, seed1);

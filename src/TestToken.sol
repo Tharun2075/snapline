@@ -6,7 +6,7 @@ import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 /// @title TestToken
 /// @author Tharun Reddy Kandukuri
 /// @notice Freely mintable ERC-20 for testnet demos only. It has no value and no access control on purpose,
-///         so anyone reproducing the Tripwire loop can mint what they need.
+///         so anyone reproducing the Snapline loop can mint what they need.
 contract TestToken is ERC20 {
     /// @param name_ Token name.
     /// @param symbol_ Token symbol.

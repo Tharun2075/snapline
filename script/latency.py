@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Live swap -> pause latency loops for Tripwire (Base Sepolia -> Reactive Lasna -> Unichain Sepolia).
+"""Live swap -> pause latency loops for Snapline (Base Sepolia -> Reactive Lasna -> Unichain Sepolia).
 
 Per loop:
   1. owner un-pauses the vault on Unichain (skipped when it is already unpaused)
-  2. wait until Tripwire's state() == ARMED (it re-arms from the vault's VaultUnpaused event, feedback hop)
+  2. wait until Snapline's state() == ARMED (it re-arms from the vault's VaultUnpaused event, feedback hop)
   3. one swapExactIn on the MockPair that moves the price ~20% (direction alternates so the price stays put)
   4. poll the three chains for: swap receipt, Lasna Tripped(originTxHash == swap), Unichain VaultPaused(epoch),
-     then wait for Tripwire to report PAUSED (VaultPauseSeen) before the next loop
+     then wait for Snapline to report PAUSED (VaultPauseSeen) before the next loop
 Records chain block timestamps and local wall-clock time when each receipt/log was first seen.
 
-Env: PRIVATE_KEY (sends only, via cast; never printed), PAIR_ADDRESS, TRIPWIRE_ADDRESS, VAULT_ADDRESS,
+Env: PRIVATE_KEY (sends only, via cast; never printed), PAIR_ADDRESS, SNAPLINE_ADDRESS, VAULT_ADDRESS,
      BASE_SEPOLIA_RPC, LASNA_RPC, UNICHAIN_SEPOLIA_RPC. Args: --loops N (default 20), --out CSV path.
 """
 import argparse
@@ -28,7 +28,7 @@ ARMED, TRIPPED_S, PAUSED = 0, 1, 2
 TIMEOUT = 120  # seconds per wait before the loop is counted as failed
 
 E = os.environ
-PAIR, TW, VAULT = E["PAIR_ADDRESS"], E["TRIPWIRE_ADDRESS"], E["VAULT_ADDRESS"]
+PAIR, SNAP, VAULT = E["PAIR_ADDRESS"], E["SNAPLINE_ADDRESS"], E["VAULT_ADDRESS"]
 RPC = {"base": E["BASE_SEPOLIA_RPC"], "lasna": E["LASNA_RPC"], "uni": E["UNICHAIN_SEPOLIA_RPC"]}
 _id = 0
 
@@ -40,7 +40,7 @@ def rpc(chain, method, params):
     for attempt in range(5):
         try:
             req = urllib.request.Request(RPC[chain], body, {"Content-Type": "application/json",
-                                                             "User-Agent": "tripwire-latency"})
+                                                             "User-Agent": "snapline-latency"})
             r = json.loads(urllib.request.urlopen(req, timeout=20).read())
             if "error" in r:
                 raise RuntimeError(r["error"])
@@ -55,12 +55,12 @@ def call_u(chain, to, data):
     return int(rpc(chain, "eth_call", [{"to": to, "data": data}, "latest"]), 16)
 
 
-def tw_state():
-    return call_u("lasna", TW, "0xc19d93fb")  # state()
+def snap_state():
+    return call_u("lasna", SNAP, "0xc19d93fb")  # state()
 
 
-def tw_epoch():
-    return call_u("lasna", TW, "0x900cf0cf")  # epoch()
+def snap_epoch():
+    return call_u("lasna", SNAP, "0x900cf0cf")  # epoch()
 
 
 def vault_paused():
@@ -110,7 +110,7 @@ def poll_log(chain, addr, topics, from_block, match=None, timeout=TIMEOUT):
 def wait_state(want, timeout=TIMEOUT):
     t_end = time.time() + timeout
     while time.time() < t_end:
-        if tw_state() == want:
+        if snap_state() == want:
             return True
         time.sleep(1)
     return False
@@ -165,12 +165,12 @@ def main():
                 ut = send("uni", VAULT, "unpause()")
                 wait_receipt("uni", ut)
                 row["unpause_tx"] = ut
-            st = tw_state()
+            st = snap_state()
             if st == TRIPPED_S:  # a trip the vault never confirmed: close it by hand (owner-only rearm)
-                wait_receipt("lasna", send("lasna", TW, "rearm()"))
+                wait_receipt("lasna", send("lasna", SNAP, "rearm()"))
                 row["rearm_called"] = "yes"
             if not wait_state(ARMED):
-                raise RuntimeError(f"Tripwire did not re-arm (state {tw_state()})")
+                raise RuntimeError(f"Snapline did not re-arm (state {snap_state()})")
             row["rearm_seen_wall"] = iso(time.time())
             time.sleep(2)  # let the Rearmed baseline settle before the swap
 
@@ -181,7 +181,7 @@ def main():
             amt = (r0 if zero_for_one else r1) // 10
             row["direction"] = "token0->token1" if zero_for_one else "token1->token0"
             row["amount_in_wei"] = amt
-            epoch_before = tw_epoch()
+            epoch_before = snap_epoch()
             lasna_from, uni_from = head("lasna"), head("uni")
             t_sent = time.time()
             sw = send("base", PAIR, "swapExactIn(bool,uint256,address)", str(zero_for_one).lower(), amt, me)
@@ -195,7 +195,7 @@ def main():
 
             # 4. Lasna react() that tripped on this swap (originTxHash is the 5th data word)
             want = sw[2:].lower()
-            lg, t_rx = poll_log("lasna", TW, [TRIPPED], lasna_from,
+            lg, t_rx = poll_log("lasna", SNAP, [TRIPPED], lasna_from,
                                 lambda l: l["data"][2 + 64 * 3: 2 + 64 * 4].lower() == want)
             if not lg:
                 raise RuntimeError("no Tripped log on Lasna for this swap")
@@ -215,7 +215,7 @@ def main():
             row["status"] = "ok"
             # feedback hop: wait for PAUSED so the next un-pause re-arms cleanly
             if not wait_state(PAUSED):
-                row["note"] += "Tripwire not PAUSED within timeout; "
+                row["note"] += "Snapline not PAUSED within timeout; "
         except Exception as ex:
             row["status"] = "fail"
             row["note"] += str(ex)[:200]

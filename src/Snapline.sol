@@ -7,19 +7,19 @@ import {ISystemContract} from "@reactive/src/interfaces/ISystemContract.sol";
 import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
 import {AbstractReactive} from "@reactive/src/base/AbstractReactive.sol";
 
-/// @title Tripwire
+/// @title Snapline
 /// @author Tharun Reddy Kandukuri
 /// @notice Reactive contract (Reactive Lasna, 5318007). Watches every `Sync` of one UniswapV2-style pool on the
 ///         origin chain, recomputes price and depth from the post-event reserves, and when either moves past
 ///         its threshold it asks Reactive Network for a `pause()` callback to a ProtectedVault on the
 ///         destination chain. It also watches the vault's own `VaultPaused` / `VaultUnpaused` events, so it
 ///         stands down once the vault is paused (by it or by a human) and re-arms only after a human un-pause.
-///         Tripwire holds no user assets, trades nothing and can only ever request `pause()`.
+///         Snapline holds no user assets, trades nothing and can only ever request `pause()`.
 /// @dev Reactive Omni model: no ReactVM copy and no `vm` flag. `react()` is an ordinary transaction sent by the
 ///      system contract to this very contract, so storage written in `react()` is the same storage the owner's
 ///      functions read. All decision state therefore lives here. `react()` never reverts on any input: every
 ///      filter is a non-reverting branch (a revert would still be billed).
-contract Tripwire is AbstractReactive, Ownable {
+contract Snapline is AbstractReactive, Ownable {
     /// @notice Lifecycle of the watch.
     /// @dev ARMED: evaluating events. TRIPPED: pause requested, waiting for the vault's `VaultPaused`.
     ///      PAUSED: vault confirmed paused; no callbacks until a human un-pauses it. RETIRED: unsubscribed.
@@ -40,7 +40,7 @@ contract Tripwire is AbstractReactive, Ownable {
 
     /// @notice Reactive Network ignores callback requests below this gas limit.
     uint64 public constant MIN_CALLBACK_GAS = 100_000;
-    /// @notice Re-sends of the same-epoch pause while TRIPPED before Tripwire gives up and waits for its owner.
+    /// @notice Re-sends of the same-epoch pause while TRIPPED before Snapline gives up and waits for its owner.
     uint8 public constant MAX_RETRIES = 3;
     /// @notice Basis-point denominator.
     uint256 internal constant BPS = 10_000;
@@ -117,7 +117,7 @@ contract Tripwire is AbstractReactive, Ownable {
     event CallbackRequestFailed(uint256 indexed epoch);
     /// @notice The vault reported a pause (feedback hop).
     event VaultPauseSeen(uint256 indexed watchId, uint256 indexed epoch);
-    /// @notice The vault reported a human un-pause; Tripwire re-armed on fresh reserves.
+    /// @notice The vault reported a human un-pause; Snapline re-armed on fresh reserves.
     event Rearmed(uint256 indexed epoch);
     /// @notice Destination vault configured and its events subscribed.
     event VaultSet(address indexed vault);
@@ -303,7 +303,7 @@ contract Tripwire is AbstractReactive, Ownable {
     // ================================================================== owner
 
     /// @notice Sets the destination vault once and subscribes to its pause/un-pause events (feedback hop).
-    ///         Deploy order: Tripwire, then the vault with Tripwire's address, then this call.
+    ///         Deploy order: Snapline, then the vault with Snapline's address, then this call.
     /// @param vault_ ProtectedVault address on the destination chain.
     function setVault(address vault_) external onlyOwner {
         if (vault != address(0)) revert VaultAlreadySet();

@@ -4,18 +4,18 @@ pragma solidity ^0.8.29;
 import {Vm} from "forge-std/Test.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
-import {Tripwire} from "../src/Tripwire.sol";
+import {Snapline} from "../src/Snapline.sol";
 import {ProtectedVault} from "../src/ProtectedVault.sol";
-import {TripwireBase} from "./utils/TripwireBase.sol";
+import {SnaplineBase} from "./utils/SnaplineBase.sol";
 
 /// @title FaultScenarios
 /// @notice TEST PLAN T6 (a)-(f): compare-and-set pause, human-only un-pause, feedback hop, retirement.
-contract FaultScenariosTest is TripwireBase {
+contract FaultScenariosTest is SnaplineBase {
     uint256 internal constant ATTACK_IN = 100e18; // 10 % of reserve0: price falls ~17 %
 
     function _tripByAttack() internal {
         _swapAndReact(attacker, true, ATTACK_IN);
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.TRIPPED), "should trip");
+        assertEq(uint256(snap.state()), uint256(Snapline.State.TRIPPED), "should trip");
         assertEq(sys.callbackCount(), 1, "one pause request");
     }
 
@@ -23,7 +23,7 @@ contract FaultScenariosTest is TripwireBase {
 
     function test_SmallSwapDoesNotTrip() public {
         _swapAndReact(user, true, 1e18); // ~0.2 % move
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.ARMED));
+        assertEq(uint256(snap.state()), uint256(Snapline.State.ARMED));
         assertEq(sys.callbackCount(), 0);
     }
 
@@ -33,15 +33,15 @@ contract FaultScenariosTest is TripwireBase {
         assertEq(watchId, WATCH);
         assertEq(epoch, 1);
         assertEq(reason, 1, "price trigger");
-        assertEq(price, tw.lastPrice());
-        assertGe(sys.callbackAt(0).gasLimit, tw.MIN_CALLBACK_GAS());
+        assertEq(price, snap.lastPrice());
+        assertGe(sys.callbackAt(0).gasLimit, snap.MIN_CALLBACK_GAS());
         assertEq(sys.callbackAt(0).chainId, DEST);
         assertEq(sys.callbackAt(0).recipient, address(vault));
 
         _relayAndFeedback(0);
         assertTrue(vault.paused());
         assertEq(vault.lastEpoch(), 1);
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.PAUSED), "feedback seen");
+        assertEq(uint256(snap.state()), uint256(Snapline.State.PAUSED), "feedback seen");
 
         // Deposits and withdrawals are frozen while paused.
         asset.mint(user, 1e18);
@@ -65,8 +65,8 @@ contract FaultScenariosTest is TripwireBase {
         vm.roll(block.number + 1);
         vm.warp(vm.getBlockTimestamp() + 1);
         _swapAndReact(attacker, false, got); // swap back: price returns inside the band
-        uint256 p = tw.lastPrice();
-        uint256 ref = tw.refPrice();
+        uint256 p = snap.lastPrice();
+        uint256 ref = snap.refPrice();
         assertLt((p > ref ? p - ref : ref - p) * 10_000 / ref, PRICE_BPS, "price back inside the band");
 
         assertTrue(vault.paused(), "still paused");
@@ -78,7 +78,7 @@ contract FaultScenariosTest is TripwireBase {
 
         _ownerVaultCallAndFeedback(abi.encodeCall(ProtectedVault.unpause, ()));
         assertFalse(vault.paused());
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.ARMED), "re-armed only after human un-pause");
+        assertEq(uint256(snap.state()), uint256(Snapline.State.ARMED), "re-armed only after human un-pause");
     }
 
     // ------------------------------------------------------------------ T6b
@@ -91,7 +91,9 @@ contract FaultScenariosTest is TripwireBase {
         Vm.Log[] memory logs = vm.getRecordedLogs();
         uint256 syncs;
         for (uint256 i; i < logs.length; ++i) {
-            if (logs[i].emitter == address(pair) && uint256(logs[i].topics[0]) == tw.SYNC_TOPIC0()) ++syncs;
+            if (logs[i].emitter == address(pair) && uint256(logs[i].topics[0]) == snap.SYNC_TOPIC0()) {
+                ++syncs;
+            }
         }
         assertEq(syncs, 1, "exactly one Sync event");
         _deliver(logs, address(pair), ORIGIN);
@@ -99,8 +101,8 @@ contract FaultScenariosTest is TripwireBase {
         assertEq(sys.callbackCount(), 1);
         (,,, uint8 reason) = _decodePause(0);
         assertEq(reason, 2, "depth only, not price");
-        assertEq(tw.lastPrice(), tw.refPrice(), "price unchanged (post-event reserves)");
-        assertEq(tw.lastDepth(), tw.refDepth() * 4 / 10, "depth from post-event reserves");
+        assertEq(snap.lastPrice(), snap.refPrice(), "price unchanged (post-event reserves)");
+        assertEq(snap.lastDepth(), snap.refDepth() * 4 / 10, "depth from post-event reserves");
     }
 
     function test_T6b_BothTriggersFromOneEvent() public {
@@ -139,7 +141,7 @@ contract FaultScenariosTest is TripwireBase {
             _swapAndReact(attacker, true, ATTACK_IN);
         }
         assertEq(sys.callbackCount(), 1, "epoch closed by feedback");
-        assertEq(tw.epoch(), 1);
+        assertEq(snap.epoch(), 1);
     }
 
     function test_T6c_RetriesAreBounded() public {
@@ -148,7 +150,7 @@ contract FaultScenariosTest is TripwireBase {
             vm.warp(vm.getBlockTimestamp() + RETRY);
             _reactSync(SEED0 * 2, SEED1);
         }
-        assertEq(sys.callbackCount(), 1 + tw.MAX_RETRIES());
+        assertEq(sys.callbackCount(), 1 + snap.MAX_RETRIES());
     }
 
     // ------------------------------------------------------------------ T6d
@@ -165,39 +167,39 @@ contract FaultScenariosTest is TripwireBase {
 
     function test_T6d_TwoCallbacksSameEpochOneChange() public {
         vm.prank(PROXY);
-        assertTrue(vault.pause(address(tw), WATCH, 7, 1, 1));
+        assertTrue(vault.pause(address(snap), WATCH, 7, 1, 1));
         vm.recordLogs();
         vm.prank(PROXY);
-        assertFalse(vault.pause(address(tw), WATCH, 7, 2, 1));
+        assertFalse(vault.pause(address(snap), WATCH, 7, 2, 1));
         assertEq(_countConflicts(vm.getRecordedLogs()), 1);
         assertEq(vault.lastEpoch(), 7);
     }
 
     function test_T6d_StaleEpochAfterUnpauseIsNoOp() public {
         vm.prank(PROXY);
-        vault.pause(address(tw), WATCH, 5, 1, 1);
+        vault.pause(address(snap), WATCH, 5, 1, 1);
         vm.prank(owner);
         vault.unpause();
         vm.prank(PROXY);
-        assertFalse(vault.pause(address(tw), WATCH, 5, 1, 1), "replayed epoch");
+        assertFalse(vault.pause(address(snap), WATCH, 5, 1, 1), "replayed epoch");
         vm.prank(PROXY);
-        assertFalse(vault.pause(address(tw), WATCH, 4, 1, 1), "older epoch");
+        assertFalse(vault.pause(address(snap), WATCH, 4, 1, 1), "older epoch");
         assertFalse(vault.paused());
     }
 
     // ------------------------------------------------------------------ T6e
 
     /// @notice (e) Delete with cascade: retire the watch on both sides; the in-flight callback is rejected
-    ///         and Tripwire holds no subscriptions afterwards.
+    ///         and Snapline holds no subscriptions afterwards.
     function test_T6e_RetireCascade() public {
-        assertEq(sys.activeSubscriptions(address(tw)), 3);
+        assertEq(sys.activeSubscriptions(address(snap)), 3);
         _tripByAttack(); // callback 0 is in flight
 
         vm.startPrank(owner);
-        tw.retire();
+        snap.retire();
         vault.retireWatch(WATCH);
         vm.stopPrank();
-        assertEq(sys.activeSubscriptions(address(tw)), 0, "no subscriptions -> no react txs");
+        assertEq(sys.activeSubscriptions(address(snap)), 0, "no subscriptions -> no react txs");
 
         Vm.Log[] memory logs = _relay(0);
         assertEq(_countConflicts(logs), 1, "in-flight callback rejected");
@@ -206,23 +208,23 @@ contract FaultScenariosTest is TripwireBase {
         // A straggler event delivered anyway changes nothing.
         _swapAndReact(attacker, true, ATTACK_IN);
         assertEq(sys.callbackCount(), 1);
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.RETIRED));
+        assertEq(uint256(snap.state()), uint256(Snapline.State.RETIRED));
     }
 
     // ------------------------------------------------------------------ T6f
 
-    /// @notice (f) Edit from outside the system: the owner pauses/unpauses directly. Tripwire never overwrites
+    /// @notice (f) Edit from outside the system: the owner pauses/unpauses directly. Snapline never overwrites
     ///         that state, the next deviation opens a new epoch, and a pause on a paused vault is a no-op.
     function test_T6f_OutsideEdits() public {
         _ownerVaultCallAndFeedback(abi.encodeCall(ProtectedVault.ownerPause, ()));
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.PAUSED), "manual pause respected");
+        assertEq(uint256(snap.state()), uint256(Snapline.State.PAUSED), "manual pause respected");
 
         _swapAndReact(attacker, true, ATTACK_IN);
         assertEq(sys.callbackCount(), 0, "no callback while manually paused");
 
         _ownerVaultCallAndFeedback(abi.encodeCall(ProtectedVault.unpause, ()));
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.ARMED));
-        assertEq(tw.refPrice(), tw.lastPrice(), "re-baselined on current reserves, not cached ones");
+        assertEq(uint256(snap.state()), uint256(Snapline.State.ARMED));
+        assertEq(snap.refPrice(), snap.lastPrice(), "re-baselined on current reserves, not cached ones");
 
         // Next deviation: new epoch.
         _swapAndReact(attacker, true, ATTACK_IN);
@@ -239,11 +241,11 @@ contract FaultScenariosTest is TripwireBase {
     }
 
     function test_T6f_EpochFollowsVault() public {
-        // The vault's lastEpoch is ahead (e.g. an older Tripwire deployment); Tripwire adopts it.
+        // The vault's lastEpoch is ahead (e.g. an older Snapline deployment); Snapline adopts it.
         vm.prank(PROXY);
-        vault.pause(address(tw), WATCH, 9, 1, 1);
+        vault.pause(address(snap), WATCH, 9, 1, 1);
         _ownerVaultCallAndFeedback(abi.encodeCall(ProtectedVault.unpause, ()));
-        assertEq(tw.epoch(), 9);
+        assertEq(snap.epoch(), 9);
         _swapAndReact(attacker, true, ATTACK_IN);
         (, uint256 epoch,,) = _decodePause(0);
         assertEq(epoch, 10);
@@ -251,13 +253,13 @@ contract FaultScenariosTest is TripwireBase {
         assertTrue(vault.paused());
     }
 
-    // ------------------------------------------------------------------ owner paths on Tripwire
+    // ------------------------------------------------------------------ owner paths on Snapline
 
     function test_RearmAfterUnconfirmedTrip() public {
         _tripByAttack();
         vm.prank(owner);
-        tw.rearm();
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.ARMED));
+        snap.rearm();
+        assertEq(uint256(snap.state()), uint256(Snapline.State.ARMED));
         _reactSync(SEED0 * 2, SEED1);
         (, uint256 epoch,,) = _decodePause(1);
         assertEq(epoch, 2, "new epoch");
@@ -284,7 +286,7 @@ contract FaultScenariosTest is TripwireBase {
     function test_CallbackRequestFailureKeepsTripOpen() public {
         sys.setFailCallbacks(true);
         _swapAndReact(attacker, true, ATTACK_IN); // must not revert
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.TRIPPED));
+        assertEq(uint256(snap.state()), uint256(Snapline.State.TRIPPED));
         sys.setFailCallbacks(false);
         vm.warp(vm.getBlockTimestamp() + RETRY);
         _reactSync(SEED0 * 2, SEED1);

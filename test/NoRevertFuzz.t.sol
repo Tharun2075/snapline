@@ -3,13 +3,13 @@ pragma solidity ^0.8.29;
 
 import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
 import {AbstractPayer} from "@reactive/src/base/AbstractPayer.sol";
-import {Tripwire} from "../src/Tripwire.sol";
-import {TripwireBase} from "./utils/TripwireBase.sol";
+import {Snapline} from "../src/Snapline.sol";
+import {SnaplineBase} from "./utils/SnaplineBase.sol";
 
 /// @title NoRevertFuzz
 /// @notice TEST PLAN T8: `react()` never reverts for any log the system contract can deliver
 ///         (reverts in react() are billed in full on Reactive Network).
-contract NoRevertFuzzTest is TripwireBase {
+contract NoRevertFuzzTest is SnaplineBase {
     /// @notice Fully random LogRecord.
     function testFuzz_T8_RandomLogNeverReverts(IReactive.LogRecord memory log_) public {
         _react(log_);
@@ -40,7 +40,7 @@ contract NoRevertFuzzTest is TripwireBase {
         uint256 t2_,
         bytes memory d_
     ) public {
-        uint256[3] memory sigs = [tw.VAULT_PAUSED_TOPIC0(), tw.VAULT_UNPAUSED_TOPIC0(), topic0Pick_];
+        uint256[3] memory sigs = [snap.VAULT_PAUSED_TOPIC0(), snap.VAULT_UNPAUSED_TOPIC0(), topic0Pick_];
         IReactive.LogRecord memory log_;
         log_.chainId = DEST;
         log_.contractAddress = address(vault);
@@ -70,9 +70,9 @@ contract NoRevertFuzzTest is TripwireBase {
             (, uint256 e,,) = _decodePause(i);
             assertGe(e, lastEpoch, "epochs never go backwards");
             perEpoch = e == lastEpoch ? perEpoch + 1 : 1;
-            assertLe(perEpoch, 1 + tw.MAX_RETRIES());
+            assertLe(perEpoch, 1 + snap.MAX_RETRIES());
             lastEpoch = e;
-            assertGe(sys.callbackAt(i).gasLimit, tw.MIN_CALLBACK_GAS());
+            assertGe(sys.callbackAt(i).gasLimit, snap.MIN_CALLBACK_GAS());
         }
     }
 
@@ -83,7 +83,7 @@ contract NoRevertFuzzTest is TripwireBase {
         if (s >= 2) _relayAndFeedback(0); // PAUSED
         if (s == 3) {
             vm.prank(owner);
-            tw.retire(); // RETIRED
+            snap.retire(); // RETIRED
         }
         _react(log_);
     }
@@ -94,7 +94,7 @@ contract NoRevertFuzzTest is TripwireBase {
         IReactive.LogRecord memory log_ = _syncLog(1, 1);
         vm.prank(caller_);
         vm.expectRevert(abi.encodeWithSelector(AbstractPayer.NotAuthorized.selector, caller_, SYSTEM));
-        tw.react(log_);
-        assertEq(uint256(tw.state()), uint256(Tripwire.State.ARMED));
+        snap.react(log_);
+        assertEq(uint256(snap.state()), uint256(Snapline.State.ARMED));
     }
 }

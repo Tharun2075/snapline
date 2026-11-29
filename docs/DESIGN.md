@@ -1,15 +1,15 @@
-# Tripwire design notes
+# Snapline design notes
 
 Three contracts on three chains:
 
 | Contract | Chain | Role |
 |---|---|---|
 | `MockPair` | Base Sepolia (84532) | Uniswap V2 style pool we control; emits the real V2 `Sync` / `Swap` / `Mint` / `Burn` signatures. |
-| `Tripwire` | Reactive Lasna (5318007) | Reactive contract. Watches `Sync`, decides, requests the pause callback, listens to the vault's feedback. |
-| `ProtectedVault` | Unichain Sepolia (1301) | Pausable vault. `pause(...)` only through the Callback Proxy and only for Tripwire; compare-and-set. |
+| `Snapline` | Reactive Lasna (5318007) | Reactive contract. Watches `Sync`, decides, requests the pause callback, listens to the vault's feedback. |
+| `ProtectedVault` | Unichain Sepolia (1301) | Pausable vault. `pause(...)` only through the Callback Proxy and only for Snapline; compare-and-set. |
 
-Flow: swap on the pair -> `Sync` -> `Tripwire.react()` on Lasna -> `requestCallbackV_1_0` -> Callback Proxy on
-Unichain calls `ProtectedVault.pause(...)` -> vault emits `VaultPaused` -> `Tripwire.react()` sees it and stands down.
+Flow: swap on the pair -> `Sync` -> `Snapline.react()` on Lasna -> `requestCallbackV_1_0` -> Callback Proxy on
+Unichain calls `ProtectedVault.pause(...)` -> vault emits `VaultPaused` -> `Snapline.react()` sees it and stands down.
 
 ## Finding: where react() state lives (the "ReactVM" question)
 
@@ -25,11 +25,11 @@ The current library is **Reactive Omni** (`Reactive-Network/reactive-lib-omni` v
 - Callbacks go out with `SYSTEM.requestCallbackV_1_0(CallbackConfiguration_V_1_0{chainId, recipient,
   gasLimit, payload})`, not by emitting a `Callback` event.
 - The network **overwrites the first payload argument with the requesting reactive contract's address**.
-  So the vault authorizes `rvmSender == Tripwire's address` (not the deployer EOA as in the legacy docs) via
-  `AbstractCallback(proxy, tripwire)` + `onlyCallbackSender(rvmSender)`.
+  So the vault authorizes `rvmSender == Snapline's address` (not the deployer EOA as in the legacy docs) via
+  `AbstractCallback(proxy, snapline)` + `onlyCallbackSender(rvmSender)`.
 
-Design consequence: deploy order is Tripwire (Lasna) -> vault (Unichain, needs Tripwire's address) ->
-`Tripwire.setVault(vault)` (subscribes to the feedback events once the vault address is known).
+Design consequence: deploy order is Snapline (Lasna) -> vault (Unichain, needs Snapline's address) ->
+`Snapline.setVault(vault)` (subscribes to the feedback events once the vault address is known).
 
 ## Decisions
 
@@ -45,11 +45,11 @@ Design consequence: deploy order is Tripwire (Lasna) -> vault (Unichain, needs T
    code)` and returns `false` **without reverting** (a revert would still cost the callback fee and could make
    the network retry). Two attackers in one block, or a duplicate callback, end as one state change plus
    `Conflict`.
-4. **Feedback loop (T6c, T6f).** Tripwire subscribes to the vault's `VaultPaused` / `VaultUnpaused`. Seeing
-   `VaultPaused` (from Tripwire or from the owner's manual pause) moves it to `PAUSED`: no new callback while
+4. **Feedback loop (T6c, T6f).** Snapline subscribes to the vault's `VaultPaused` / `VaultUnpaused`. Seeing
+   `VaultPaused` (from Snapline or from the owner's manual pause) moves it to `PAUSED`: no new callback while
    the vault is stopped. Seeing `VaultUnpaused` re-arms and **re-baselines to the current reserves** (a human
-   reviewed and reopened; judging against the pre-incident reference would re-trip at once). Tripwire's epoch
-   follows the vault's (`max`), so an outside edit can never make Tripwire send a stale epoch.
+   reviewed and reopened; judging against the pre-incident reference would re-trip at once). Snapline's epoch
+   follows the vault's (`max`), so an outside edit can never make Snapline send a stale epoch.
 5. **Retries.** If no `VaultPaused` comes back, a later `Sync` re-sends the **same** epoch after `retryAfter`
    seconds, at most `MAX_RETRIES = 3` times; the vault makes duplicates no-ops. After that the owner can
    `rearm()` from `TRIPPED`.
@@ -62,10 +62,10 @@ Design consequence: deploy order is Tripwire (Lasna) -> vault (Unichain, needs T
 8. **Events renamed.** The vault emits `VaultPaused(watchId, epoch, price, reason)` and
    `VaultUnpaused(by, epoch)` instead of `Paused(...)`/`Unpaused(...)` to avoid overloading OpenZeppelin
    `Pausable`'s `Paused(address)`/`Unpaused(address)`, which would make topic matching ambiguous.
-9. **Human controls (T15).** Vault owner: `ownerPause`, `unpause`, `retireWatch`. Tripwire owner: `retire`
+9. **Human controls (T15).** Vault owner: `ownerPause`, `unpause`, `retireWatch`. Snapline owner: `retire`
    (unsubscribes everything, react() then ignores all logs), `withdraw` of lREACT, `rearm`. Both contracts
    expose `coverDebt()`; funding is by payable constructor, plain transfer, or the proxy's `depositTo`.
-10. **Deploy tooling.** Origin and destination use `forge script`; Tripwire uses `forge create`, the route the
+10. **Deploy tooling.** Origin and destination use `forge script`; Snapline uses `forge create`, the route the
     Reactive docs show (a local `forge script` simulation cannot run the system contract's subscribe call).
 11. **EVM version.** `cancun`, so the bytecode runs on Lasna and both OP-stack testnets.
 
@@ -84,7 +84,7 @@ Design consequence: deploy order is Tripwire (Lasna) -> vault (Unichain, needs T
    Needs a decision (ask Reactive to add a licence, or accept it as the platform's own SDK used as intended).
 2. **Callback sender identity.** Code follows the current lib + docs (first argument = reactive contract
    address). The docs' debugging page still has legacy text saying "deployer". If the first live loop fails
-   with `CallbackNotAuthorized`, redeploy the vault with the deployer address as `tripwire_` (cheap on
+   with `CallbackNotAuthorized`, redeploy the vault with the deployer address as `snapline_` (cheap on
    testnet).
 3. **Proxy address.** Unichain Sepolia proxy `0x775c9B990ADe401060B78D0e98684eEf8d2466C1` is from the docs'
    origins-and-destinations table; confirm on the first live run (it is an env override, `CALLBACK_PROXY`).

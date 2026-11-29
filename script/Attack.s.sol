@@ -7,7 +7,7 @@ import {TestToken} from "../src/TestToken.sol";
 
 /// @title Attack
 /// @notice Simulated oracle-manipulation swap on the origin pair: mints test token0 and dumps it into the
-///         pool in ONE transaction, moving the spot price past the Tripwire threshold.
+///         pool in ONE transaction, moving the spot price past the Snapline threshold.
 /// @dev Env: PRIVATE_KEY, PAIR_ADDRESS (required), ATTACK_AMOUNT (wei of token0, default 100e18, about a 17%
 ///      price drop on the default 1000e18 seed), ATTACK_ZERO_FOR_ONE (default true).
 contract Attack is Script {

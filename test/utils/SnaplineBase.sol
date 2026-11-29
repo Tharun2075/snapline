@@ -6,7 +6,7 @@ import {IReactive} from "@reactive/src/interfaces/IReactive.sol";
 import {IPayable} from "@reactive/src/interfaces/IPayable.sol";
 import {ISystemContract} from "@reactive/src/interfaces/ISystemContract.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {Tripwire} from "../../src/Tripwire.sol";
+import {Snapline} from "../../src/Snapline.sol";
 import {ProtectedVault} from "../../src/ProtectedVault.sol";
 import {MockPair} from "../../src/MockPair.sol";
 import {TestToken} from "../../src/TestToken.sol";
@@ -15,8 +15,8 @@ import {MockSystemContract} from "./MockSystemContract.sol";
 /// @notice Shared setup: all three chains simulated in one EVM. The reactive hop is played by calling
 ///         `react()` as the system contract with LogRecords built from the real events our contracts emit;
 ///         the callback hop is played by replaying each recorded callback request through the proxy address,
-///         with the first payload word overwritten by Tripwire's address the way Reactive Network does it.
-abstract contract TripwireBase is Test {
+///         with the first payload word overwritten by Snapline's address the way Reactive Network does it.
+abstract contract SnaplineBase is Test {
     address internal constant SYSTEM = 0x8888888888888888888888888888888888888888;
     address internal constant PROXY = 0x775c9B990ADe401060B78D0e98684eEf8d2466C1; // Unichain Sepolia
     uint256 internal constant ORIGIN = 84_532; // Base Sepolia
@@ -42,7 +42,7 @@ abstract contract TripwireBase is Test {
     TestToken internal t1;
     MockPair internal pair;
     TestToken internal asset;
-    Tripwire internal tw;
+    Snapline internal snap;
     ProtectedVault internal vault;
 
     uint256 private _txCounter = 1;
@@ -62,17 +62,17 @@ abstract contract TripwireBase is Test {
         t1.approve(address(pair), SEED1);
         pair.addLiquidity(SEED0, SEED1);
 
-        tw = _deployTripwire();
+        snap = _deploySnapline();
         asset = new TestToken("Vault USD", "vUSD");
-        vault = new ProtectedVault(IPayable(payable(PROXY)), address(tw), IERC20(address(asset)), WATCH);
-        tw.setVault(address(vault));
+        vault = new ProtectedVault(IPayable(payable(PROXY)), address(snap), IERC20(address(asset)), WATCH);
+        snap.setVault(address(vault));
         vm.stopPrank();
 
         _reactSync(SEED0, SEED1); // first Sync sets the baseline
     }
 
-    function _deployTripwire() internal returns (Tripwire) {
-        return new Tripwire{value: 1 ether}(
+    function _deploySnapline() internal returns (Snapline) {
+        return new Snapline{value: 1 ether}(
             ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, CB_GAS
         );
     }
@@ -81,14 +81,14 @@ abstract contract TripwireBase is Test {
 
     function _react(IReactive.LogRecord memory log_) internal {
         vm.prank(SYSTEM);
-        tw.react(log_);
+        snap.react(log_);
     }
 
     function _syncLog(uint256 r0_, uint256 r1_) internal returns (IReactive.LogRecord memory) {
         return IReactive.LogRecord({
             chainId: ORIGIN,
             contractAddress: address(pair),
-            topic0: tw.SYNC_TOPIC0(),
+            topic0: snap.SYNC_TOPIC0(),
             topic1: 0,
             topic2: 0,
             topic3: 0,
@@ -119,21 +119,21 @@ abstract contract TripwireBase is Test {
         r.txHash = _txCounter++;
     }
 
-    /// @dev Delivers every log of `logs_` from `emitter_` that Tripwire subscribes to.
+    /// @dev Delivers every log of `logs_` from `emitter_` that Snapline subscribes to.
     function _deliver(Vm.Log[] memory logs_, address emitter_, uint256 chainId_) internal {
         for (uint256 i; i < logs_.length; ++i) {
             if (logs_[i].emitter != emitter_) continue;
             uint256 t0_ = uint256(logs_[i].topics[0]);
             if (
-                t0_ == tw.SYNC_TOPIC0() || t0_ == tw.VAULT_PAUSED_TOPIC0()
-                    || t0_ == tw.VAULT_UNPAUSED_TOPIC0()
+                t0_ == snap.SYNC_TOPIC0() || t0_ == snap.VAULT_PAUSED_TOPIC0()
+                    || t0_ == snap.VAULT_UNPAUSED_TOPIC0()
             ) {
                 _react(_toRecord(logs_[i], chainId_));
             }
         }
     }
 
-    /// @dev Real swap on the MockPair, then delivers its Sync to Tripwire.
+    /// @dev Real swap on the MockPair, then delivers its Sync to Snapline.
     function _swapAndReact(address who_, bool zeroForOne_, uint256 amountIn_) internal {
         TestToken tin = zeroForOne_ ? t0 : t1;
         tin.mint(who_, amountIn_);
@@ -163,12 +163,12 @@ abstract contract TripwireBase is Test {
         logs = vm.getRecordedLogs();
     }
 
-    /// @dev Relay plus the feedback hop (vault events back into Tripwire).
+    /// @dev Relay plus the feedback hop (vault events back into Snapline).
     function _relayAndFeedback(uint256 i_) internal {
         _deliver(_relay(i_), address(vault), DEST);
     }
 
-    /// @dev Runs `fn` by the vault owner and feeds the vault's events back into Tripwire.
+    /// @dev Runs `fn` by the vault owner and feeds the vault's events back into Snapline.
     function _ownerVaultCallAndFeedback(bytes memory call_) internal {
         vm.recordLogs();
         vm.prank(owner);

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""With vs without Tripwire: the same multi-step drain against two vaults on Unichain Sepolia.
+"""With vs without Snapline: the same multi-step drain against two vaults on Unichain Sepolia.
 
-Both vaults are the same ProtectedVault code holding the same asset. The protected vault is wired to Tripwire;
+Both vaults are the same ProtectedVault code holding the same asset. The protected vault is wired to Snapline;
 the control vault's authorized reactive sender is 0x...dEaD, so no callback can ever pause it.
 
 Sequence (one attacker account, which deposited DEPOSIT into each vault beforehand):
-  t=0  bad-price swap on the Base Sepolia pair (what Tripwire watches)
+  t=0  bad-price swap on the Base Sepolia pair (what Snapline watches)
   then STEPS rounds, one per ~second: withdraw(STEP) from the control vault and withdraw(STEP) from the protected
   vault, each with a fixed gas limit so a reverted withdrawal still lands on chain with a tx hash.
 Writes a JSON record of every tx with its status, block and timestamp.
@@ -34,9 +34,9 @@ def main():
     bal_sel = "0x70a08231" + me[2:].lower().rjust(64, "0")  # balanceOf(me) on each vault
     rec = {"attacker": me, "control_vault": ctl, "protected_vault": prot, "step_wei": a.step,
            "before": {"control": L.call_u("uni", ctl, bal_sel), "protected": L.call_u("uni", prot, bal_sel),
-                      "protected_paused": L.vault_paused(), "tripwire_state": L.tw_state()},
+                      "protected_paused": L.vault_paused(), "snapline_state": L.snap_state()},
            "txs": []}
-    assert not rec["before"]["protected_paused"] and rec["before"]["tripwire_state"] == L.ARMED, rec["before"]
+    assert not rec["before"]["protected_paused"] and rec["before"]["snapline_state"] == L.ARMED, rec["before"]
 
     r = L.rpc("base", "eth_call", [{"to": L.PAIR, "data": "0x0902f1ac"}, "latest"])[2:]
     r0 = int(r[0:64], 16)

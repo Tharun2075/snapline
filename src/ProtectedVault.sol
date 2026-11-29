@@ -11,16 +11,16 @@ import {AbstractCallback} from "@reactive/src/base/AbstractCallback.sol";
 /// @title ProtectedVault
 /// @author Tharun Reddy Kandukuri
 /// @notice Destination contract (Unichain Sepolia, 1301). A plain token vault whose deposits and withdrawals
-///         stop the moment Tripwire's callback lands. Pausing by callback is compare-and-set on
+///         stop the moment Snapline's callback lands. Pausing by callback is compare-and-set on
 ///         (paused, lastEpoch, watch active); anything that fails that check is a no-op that emits `Conflict`
 ///         and never reverts, so duplicate or stale callbacks cost gas but change nothing.
 ///         Un-pausing is human only: there is no callback path to `unpause()`.
-/// @dev Non-custodial toward Tripwire: the reactive side can only call `pause()`; funds move only by the
+/// @dev Non-custodial toward Snapline: the reactive side can only call `pause()`; funds move only by the
 ///      depositor's own `withdraw()` while unpaused.
 contract ProtectedVault is AbstractCallback, Ownable, Pausable {
     using SafeERC20 for IERC20;
 
-    /// @notice Why a pause was requested (matches `Tripwire.Reason`).
+    /// @notice Why a pause was requested (matches `Snapline.Reason`).
     uint8 public constant REASON_MANUAL = 0;
     /// @notice Pool price moved past the deviation threshold.
     uint8 public constant REASON_PRICE = 1;
@@ -48,13 +48,13 @@ contract ProtectedVault is AbstractCallback, Ownable, Pausable {
     /// @notice Sum of all deposits.
     uint256 public totalDeposits;
 
-    /// @notice Emitted on every pause (callback or owner). Tripwire subscribes to it as its feedback signal.
+    /// @notice Emitted on every pause (callback or owner). Snapline subscribes to it as its feedback signal.
     /// @param watchId Watch that caused the pause (0 for a manual owner pause).
     /// @param epoch Epoch of the pause (for a manual pause, the current `lastEpoch`).
-    /// @param price Pool price observed by Tripwire (18-decimal token1 per token0; 0 for manual).
+    /// @param price Pool price observed by Snapline (18-decimal token1 per token0; 0 for manual).
     /// @param reason One of the REASON_* constants.
     event VaultPaused(uint256 indexed watchId, uint256 indexed epoch, uint256 price, uint8 reason);
-    /// @notice Emitted when the owner un-pauses. Tripwire subscribes to it to re-arm.
+    /// @notice Emitted when the owner un-pauses. Snapline subscribes to it to re-arm.
     /// @param by Account that un-paused.
     /// @param epoch `lastEpoch` at the time of un-pausing.
     event VaultUnpaused(address indexed by, uint256 indexed epoch);
@@ -74,13 +74,13 @@ contract ProtectedVault is AbstractCallback, Ownable, Pausable {
 
     /// @param callbackProxy_ Reactive callback proxy on this chain (Unichain Sepolia:
     ///        0x775c9B990ADe401060B78D0e98684eEf8d2466C1).
-    /// @param tripwire_ Address of the Tripwire reactive contract on Lasna. Immutable: a wrong value means
+    /// @param snapline_ Address of the Snapline reactive contract on Lasna. Immutable: a wrong value means
     ///        redeploying the vault.
     /// @param asset_ Token the vault holds.
     /// @param watchId_ First watch id allowed to pause the vault.
-    constructor(IPayable callbackProxy_, address tripwire_, IERC20 asset_, uint256 watchId_)
+    constructor(IPayable callbackProxy_, address snapline_, IERC20 asset_, uint256 watchId_)
         payable
-        AbstractCallback(callbackProxy_, tripwire_)
+        AbstractCallback(callbackProxy_, snapline_)
         Ownable(msg.sender)
     {
         asset = asset_;
@@ -91,13 +91,13 @@ contract ProtectedVault is AbstractCallback, Ownable, Pausable {
     // ------------------------------------------------------------------ callback path
 
     /// @notice Callback entry point. Only the callback proxy may call it, and only for callbacks requested by
-    ///         the authorized Tripwire contract; anything else reverts (spoofing is refused loudly).
+    ///         the authorized Snapline contract; anything else reverts (spoofing is refused loudly).
     ///         Past that gate it is compare-and-set: requires not paused, `epoch_ > lastEpoch` and an active
     ///         watch. On a miss it emits `Conflict` and returns without reverting.
     /// @param rvmSender_ Overwritten by Reactive Network with the requesting reactive contract's address.
     /// @param watchId_ Watch that fired.
     /// @param epoch_ Epoch of the trip, strictly increasing per watch.
-    /// @param observedPrice_ Pool price Tripwire saw (18-decimal token1 per token0).
+    /// @param observedPrice_ Pool price Snapline saw (18-decimal token1 per token0).
     /// @param reason_ One of the REASON_* constants.
     /// @return applied True when the vault changed state.
     function pause(
