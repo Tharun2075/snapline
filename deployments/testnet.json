@@ -1,0 +1,85 @@
+{
+  "deployer": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+  "baseSepolia": {
+    "chainId": 84532,
+    "token0": {
+      "symbol": "snETH",
+      "address": "0x49EA532c44dcA954A9db57E520eF1aA46A2422b3",
+      "tx": "0xda0b8fdc226c5e22ce292d3f8f9ac38b70af13523bcd7e7bba341f96a562c9cb",
+      "block": 65224064
+    },
+    "token1": {
+      "symbol": "snUSD",
+      "address": "0x1003915255026Dd34FF25eC1bf3CA8Be21606701",
+      "tx": "0x7fb087fc837f61ed04374ead769d333c97facdd1e9ebfd4ced16681ff07f4cde",
+      "block": 65224064
+    },
+    "mockPair": {
+      "address": "0xc81d938Ae751830f4ee5f0421313835Ce4129bdb",
+      "tx": "0xb010ccc693d54624411c4db9b9de1743055ad9445e3be00ff6e23e9c61bba0e5",
+      "block": 65224065
+    }
+  },
+  "reactiveLasna": {
+    "chainId": 5318007,
+    "snapline": {
+      "address": "0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306",
+      "tx": "0x37e529bee54832cad23e79ac5f7c99baaab1f2434862f23ad5d0d1d66fea6f62",
+      "block": 9546173
+    },
+    "setVault": {
+      "tx": "0x9f660ff56e3afb05134e17256cd9af8409fc14099ea96f29fe0469200c948dd3",
+      "block": 9546190
+    }
+  },
+  "unichainSepolia": {
+    "chainId": 1301,
+    "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+    "asset": {
+      "symbol": "svUSD",
+      "address": "0x218A48C35FC4A5Dc865B2d864f69777B0f22c96e",
+      "tx": "0x8fb5adbbd7a4938cdc27a7016ce794508270e933a8b1b91e73ec13d38c707186",
+      "block": 69114276
+    },
+    "protectedVault": {
+      "address": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721",
+      "tx": "0x50f70bb0b9a4e6acbfd19fa3bf0061a221f0991d672fc2d158e80485013e5174",
+      "block": 69114276
+    },
+    "controlVault": {
+      "address": "0xaB48a578bBD168E900f1DE90D58e91B73bE77037",
+      "tx": "0x3bc67f123610f9791ef66127f9a5df582d9301eb5a4b4090df09f45a82f03333",
+      "block": 69114298,
+      "reactiveSender": "0x000000000000000000000000000000000000dEaD"
+    },
+    "setup": {
+      "mint1000": "0xe8f8c4e65ae71821a7d340fc9e0b1c0cab710121fd3f4aee56eea60d3db5ba7b",
+      "approveControl": "0x4ba0faa3f0a0e76039fd96a1b7248c685c6b90e7613a28e5be8b3b36f9411fcb",
+      "approveProtected": "0xc5697aec41f7d552e1ccbad30668a1d534a13497c43765be7a151ecfe8ae7224",
+      "deposit100Protected": "0x5233b3424851ebebefffae069c21c341664dea14777ba76340975597f0776731",
+      "deposit100Control": "0xc8563f2e2f6fda73a414adf4c4f256ff09d7f95129d8f2b50741c13c63f4a585"
+    }
+  },
+  "verification": {
+    "baseSepolia": "Blockscout: snETH and MockPair full; snUSD partial (auto-matched as MockERC20). Sourcify: snETH and MockPair exact_match, snUSD match (partial).",
+    "reactiveLasna": "Sourcify exact_match for Snapline.",
+    "unichainSepolia": "Blockscout full for svUSD, ProtectedVault, control vault. Sourcify exact_match for all three."
+  },
+  "supersedes": "deployments/superseded-tripwire/testnet.json",
+  "operations": {
+    "lasnaDebtFix": {
+      "fund3REACT": "0xa0c3be234dbad3155ed21e51bbc4d70d79ce885d8a1b0ff501292f5b9a0a4ce1",
+      "coverDebt": "0x866a968927eefe41758f3fd250314dd797a50bbf6afd2442aea017f85a26a46e",
+      "ownerPause": "0xfd5cb4688377672c5339a8e6e27a37b8f9bb38cec2348ea571d99fc7d3c80889",
+      "unpause": "0x06abe4c4d2acfd7f12a156c5d2eb7fb1feb551c09d9783c1bd6184828c4759ac"
+    },
+    "unpauseAfterDrainDemo": "0x7fa8ffffce0f16e8a468d84eb4acc02a5a9f3bfca827c17f0639d9954d660bc3",
+    "finalState": {
+      "snapline": "ARMED",
+      "epoch": 24,
+      "vaultPaused": false,
+      "snaplineLasnaDebt": 0,
+      "snaplineLasnaBalanceREACT": "2.92504"
+    }
+  }
+}
