@@ -2,3 +2,6 @@ out/
 cache/
 broadcast/*/31337/
 .env
+broadcast/
+.workflow/
+script/__pycache__/

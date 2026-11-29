@@ -8,7 +8,7 @@ export
 FORGE ?= forge
 CAST  ?= cast
 
-.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest set-vault attack latency status
+.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest set-vault attack latency latency-stats drain-demo status
 
 build:
 	$(FORGE) build
@@ -48,9 +48,17 @@ set-vault:
 attack:
 	$(FORGE) script script/Attack.s.sol:Attack --rpc-url $(BASE_SEPOLIA_RPC) --broadcast
 
-## Swap-to-pause latency from on-chain timestamps (stub; see script/latency.sh).
+## Live swap -> pause latency loops (LOOPS=20 by default; sends testnet txs; key from the secret store).
 latency:
-	./script/latency.sh
+	LOOPS=$(or $(LOOPS),20) ./script/latency.sh
+
+## Summary table of deployments/latency.csv (read-only).
+latency-stats:
+	python3 script/latency_stats.py deployments/latency.csv
+
+## With vs without Tripwire drain demo (needs CONTROL_VAULT_ADDRESS; see deployments/DRAIN-DEMO.md).
+drain-demo:
+	secret-get tripwire-deployer privkey --env PRIVATE_KEY -- env PYTHONPATH=script python3 script/drain.py --out deployments/drain-demo.json
 
 ## Read-only state of the three contracts.
 status:
