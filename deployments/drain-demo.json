@@ -1,0 +1,231 @@
+{
+ "attacker": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+ "control_vault": "0xaB48a578bBD168E900f1DE90D58e91B73bE77037",
+ "protected_vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721",
+ "step_wei": 10000000000000000000,
+ "before": {
+  "control": 100000000000000000000,
+  "protected": 100000000000000000000,
+  "protected_paused": false,
+  "snapline_state": 0
+ },
+ "txs": [
+  {
+   "round": 1,
+   "vault": "control",
+   "tx": "0x28c43e40ee9b17d70f6ef4cca755fb26e5248f5d9b93e70ece840f9fb176abcb",
+   "sent_wall": "2026-11-29T15:57:51.410Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115444,
+   "block_ts": 1795967872
+  },
+  {
+   "round": 1,
+   "vault": "protected",
+   "tx": "0x50a77147c25ab7d5730b16070bf8318adbc9ab5bb4b3ca2f2e7d3961086a28b3",
+   "sent_wall": "2026-11-29T15:57:52.627Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115445,
+   "block_ts": 1795967873
+  },
+  {
+   "round": 2,
+   "vault": "control",
+   "tx": "0x192ebdf25d455ab6a048c6a5e83f794295e2044281dbb19a4b3dccf01e23de70",
+   "sent_wall": "2026-11-29T15:57:54.848Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115448,
+   "block_ts": 1795967876
+  },
+  {
+   "round": 2,
+   "vault": "protected",
+   "tx": "0x808350768aa992df666cd1e09610c4795e5f427750dc8a25bcf5d3f51be25b2c",
+   "sent_wall": "2026-11-29T15:57:56.065Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115449,
+   "block_ts": 1795967877
+  },
+  {
+   "round": 3,
+   "vault": "control",
+   "tx": "0x16c5949460230048c54736c80720b817e3ab711affcedf22feca28f77896c349",
+   "sent_wall": "2026-11-29T15:57:58.307Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115451,
+   "block_ts": 1795967879
+  },
+  {
+   "round": 3,
+   "vault": "protected",
+   "tx": "0x6b4c76ee05c4ac5039e98d91d618340c93b57d7852dff9f92a4a9a95e0f0d997",
+   "sent_wall": "2026-11-29T15:57:59.515Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115452,
+   "block_ts": 1795967880
+  },
+  {
+   "round": 4,
+   "vault": "control",
+   "tx": "0x2d7f607f79aeaeefcff1143b2777b92f094cfaff482d1af65951c9d21b28bb04",
+   "sent_wall": "2026-11-29T15:58:01.750Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115454,
+   "block_ts": 1795967882
+  },
+  {
+   "round": 4,
+   "vault": "protected",
+   "tx": "0x4174871e44644cc52686f8f5e02d59efc5ac4ac476b56993e2c1b3f1baf3d2ac",
+   "sent_wall": "2026-11-29T15:58:02.970Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115456,
+   "block_ts": 1795967884
+  },
+  {
+   "round": 5,
+   "vault": "control",
+   "tx": "0x2449d7cf3ebd63131f9318fa6f42fc5e186c606c7fb3cb086f5a36be1d84a8d5",
+   "sent_wall": "2026-11-29T15:58:05.190Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115458,
+   "block_ts": 1795967886
+  },
+  {
+   "round": 5,
+   "vault": "protected",
+   "tx": "0xf75db2379d5c7374ead7ffce5cd5c9e940341c0bea7ab8cba8891322ce899fbb",
+   "sent_wall": "2026-11-29T15:58:06.402Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115459,
+   "block_ts": 1795967887
+  },
+  {
+   "round": 6,
+   "vault": "control",
+   "tx": "0x4950de163d04ed4d1225c9e3cee704b6467b1df3996cb99d268b0977567f1d93",
+   "sent_wall": "2026-11-29T15:58:08.623Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115461,
+   "block_ts": 1795967889
+  },
+  {
+   "round": 6,
+   "vault": "protected",
+   "tx": "0x38a3e82497875479ebf8534e5fa80a500a8896707f744de99d1b2435b664bc9f",
+   "sent_wall": "2026-11-29T15:58:09.834Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115463,
+   "block_ts": 1795967891
+  },
+  {
+   "round": 7,
+   "vault": "control",
+   "tx": "0xd876ce4d11c24342e5a12610e95c2c513c7976c84cc03d049a8015be49c9ef1e",
+   "sent_wall": "2026-11-29T15:58:12.061Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115465,
+   "block_ts": 1795967893
+  },
+  {
+   "round": 7,
+   "vault": "protected",
+   "tx": "0x132424b6df6fc3ff27872ed7acda49634c8f6fe6b955810068b5261dd99b55fc",
+   "sent_wall": "2026-11-29T15:58:13.273Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115466,
+   "block_ts": 1795967894
+  },
+  {
+   "round": 8,
+   "vault": "control",
+   "tx": "0x39f9c490a6cedd08e1f998fc4edea8794fe699c956925fe3d4bb69388220a5f5",
+   "sent_wall": "2026-11-29T15:58:15.485Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115468,
+   "block_ts": 1795967896
+  },
+  {
+   "round": 8,
+   "vault": "protected",
+   "tx": "0xf6dc440889389981ed43a6c8db3b4cae10d85b55da87cbadf790610b4c10612c",
+   "sent_wall": "2026-11-29T15:58:16.702Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115469,
+   "block_ts": 1795967897
+  },
+  {
+   "round": 9,
+   "vault": "control",
+   "tx": "0x598927ebe07e1329314467b1771b985902a116d53603fcadc830446b0c76daa0",
+   "sent_wall": "2026-11-29T15:58:18.928Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115472,
+   "block_ts": 1795967900
+  },
+  {
+   "round": 9,
+   "vault": "protected",
+   "tx": "0x34bb125d3b388e17aaccdd3dcdaeb6161a050d5e430fccad2f34feb49f938787",
+   "sent_wall": "2026-11-29T15:58:20.135Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115473,
+   "block_ts": 1795967901
+  },
+  {
+   "round": 10,
+   "vault": "control",
+   "tx": "0x76d66416d7e48043a89012a1e927ed9ec4cf2efa6dceb93cbc26de1e0ee336b0",
+   "sent_wall": "2026-11-29T15:58:22.350Z",
+   "err": "",
+   "status": "ok",
+   "block": 69115475,
+   "block_ts": 1795967903
+  },
+  {
+   "round": 10,
+   "vault": "protected",
+   "tx": "0x6f99bb6a10baae7f7f1ab648a7a70aa66aef72547720d23439ea97013604a39d",
+   "sent_wall": "2026-11-29T15:58:23.568Z",
+   "err": "",
+   "status": "reverted",
+   "block": 69115476,
+   "block_ts": 1795967904
+  }
+ ],
+ "swap": {
+  "tx": "0x587313370c2ab130a912e260d7d98f8c2ae5a4b40ba78e418ae4a8a363b085ad",
+  "sent_wall": "2026-11-29T15:57:47.896Z",
+  "block": 65230002,
+  "block_ts": 1795967869
+ },
+ "pause": {
+  "tx": "0xb5d3dfbe8fba7dc08ca12a352398567a4a8cf0b5891e3a253b8d8f0ffca5b6d7",
+  "block": 69115443,
+  "block_ts": 1795967871,
+  "epoch": 24
+ },
+ "after": {
+  "control": 0,
+  "protected": 100000000000000000000,
+  "protected_paused": true
+ }
+}
