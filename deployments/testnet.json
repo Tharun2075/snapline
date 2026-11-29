@@ -1,0 +1,21 @@
+{
+  "deployer": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+  "baseSepolia": {
+    "chainId": 84532,
+    "token0": { "address": "0x091A4C6B8A0564dE7C4F7586aE9FAe0270a0c0d0", "tx": "0xca671c9bb26ed5ac2a65ab52dcc9c300d04413912128266c0473368533481187", "block": 65203574 },
+    "token1": { "address": "0xa7256307B920688b9c389e0A3326C8546e08FC1d", "tx": "0x98282a62258b50610fab30f0e1980624c8bae0388be68181600ff06245e70f8f", "block": 65203575 },
+    "mockPair": { "address": "0x468DbeAA5b3f5911085d4651d766ED82eC5d2A49", "tx": "0x3d956ab6cb010766a7b1276b5a9a268d52a00c3c8dbc57b63ddc68cc3e47ee3c", "block": 65203575 }
+  },
+  "reactiveLasna": {
+    "chainId": 5318007,
+    "tripwire": { "address": "0x091A4C6B8A0564dE7C4F7586aE9FAe0270a0c0d0", "tx": "0xd4ee4c18833a5f576e49d96f1b9e1359f4961aad8480c9f1fcdbb559bd6a2e67", "block": 9542296 },
+    "setVault": { "tx": "0x2f0c8a9e111e0ca5d42024e1d290bba6041a589a463a45738628daa603b35486", "block": 9542323 }
+  },
+  "unichainSepolia": {
+    "chainId": 1301,
+    "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+    "asset": { "address": "0x091A4C6B8A0564dE7C4F7586aE9FAe0270a0c0d0", "tx": "0x88631b99c289326b08eb59c24eff5b7b5175816d1626d038811886892fd4fa2f", "block": 69110069 },
+    "protectedVault": { "address": "0xa7256307B920688b9c389e0A3326C8546e08FC1d", "tx": "0xc134974a8092f5025424faa0968a5ad63c03723917833dd9a1015243a569cfcc", "block": 69110069 }
+  },
+  "note": "Same addresses on different chains are expected: one EOA, same nonces (0/1) on each chain."
+}
