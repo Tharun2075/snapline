@@ -1,0 +1,91 @@
+{"ev": "lasna_check", "tag": "latency-1", "debt_wei": 0, "balance_wei": 2925040000000000000, "wall": 1796003082.056124}
+{"ev": "lasna_check", "tag": "latency-2", "debt_wei": 0, "balance_wei": 2896051400000000000, "wall": 1796003148.151556}
+{"ev": "unpause", "tag": "latency-2", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x6511667d2236dafefccf784b6064cf2f01c21ada4e48e71b592aaf38d9b23a83", "wall": 1796003150.459121}
+{"ev": "lasna_check", "tag": "latency-3", "debt_wei": 0, "balance_wei": 2881592000000000000, "wall": 1796003153.4297678}
+{"ev": "unpause", "tag": "latency-3", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x78d522bd7f41c81a65a0c5f9d77afdcd84d67aca235d4ec8c81909cd244d52ba", "wall": 1796003156.1884851}
+{"ev": "lasna_check", "tag": "latency-4", "debt_wei": 0, "balance_wei": 2852602300000000000, "wall": 1796003170.74225}
+{"ev": "unpause", "tag": "latency-4", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xa7ce3cd7afbaeae078b5d3326a96bbc9f345eeebaaab8d829c673881eac905e8", "wall": 1796003173.068314}
+{"ev": "unpause", "tag": "latency-4", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x6f6d97da2e45da66c1816742391c9a668d12b2e82983b345fb3a67ab91996dfb", "wall": 1796003175.378616}
+{"ev": "lasna_check", "tag": "latency-5", "debt_wei": 0, "balance_wei": 2809154300000000000, "wall": 1796003189.758998}
+{"ev": "unpause", "tag": "latency-5", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xf67ec59b92aa8d6dddf0ccf81ff66e6dfb6e09047f17addc5e53fc6c0a862fe5", "wall": 1796003192.065129}
+{"ev": "unpause", "tag": "latency-5", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x02b380cb8b00c7e672d236adaf1a131001d7310bbad9d8be26ca39eb72621daf", "wall": 1796003194.3798652}
+{"ev": "lasna_check", "tag": "latency-6", "debt_wei": 0, "balance_wei": 2765705200000000000, "wall": 1796003209.080587}
+{"ev": "unpause", "tag": "latency-6", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x41d4b0f78e8e107b91596a32582d42a5192755313b9d7448220b286ad2210e17", "wall": 1796003211.41504}
+{"ev": "lasna_check", "tag": "latency-7", "debt_wei": 0, "balance_wei": 2751245800000000000, "wall": 1796003214.259445}
+{"ev": "unpause", "tag": "latency-7", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xeace6203f1f86849a4675116365b5d4d5a56de8d734eade9ea1594c3aa838d50", "wall": 1796003217.0303628}
+{"ev": "lasna_check", "tag": "latency-8", "debt_wei": 0, "balance_wei": 2722257200000000000, "wall": 1796003230.610923}
+{"ev": "unpause", "tag": "latency-8", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x5d68074ccd8ad10fcdabe0c5a22f2d63b2fcfe74c704bbe5c855df15f03af85a", "wall": 1796003232.930516}
+{"ev": "unpause", "tag": "latency-8", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x38d8c785254073eff870c594135b88f6ce66dde867e6cff147602e03c9ea721b", "wall": 1796003235.2319832}
+{"ev": "lasna_check", "tag": "latency-9", "debt_wei": 0, "balance_wei": 2678808100000000000, "wall": 1796003250.378409}
+{"ev": "unpause", "tag": "latency-9", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xcd4e46c7d9f5a175aab5d9b765a0ba80007f7f887bca89f2f738450d6263dd2f", "wall": 1796003252.835614}
+{"ev": "unpause", "tag": "latency-9", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x186b83177b96c3a7ca5d8615f4ee04dc7a7b69333c10706c4d3355e5b8e65709", "wall": 1796003255.1315851}
+{"ev": "lasna_check", "tag": "latency-10", "debt_wei": 0, "balance_wei": 2635360100000000000, "wall": 1796003269.1365051}
+{"ev": "unpause", "tag": "latency-10", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xd07fa48c2d55388412f61023bb16e2edb84b5eab05e8d5147c18a0c0f3fe0e33", "wall": 1796003271.4570382}
+{"ev": "lasna_check", "tag": "latency-11", "debt_wei": 0, "balance_wei": 2620900700000000000, "wall": 1796003274.162421}
+{"ev": "unpause", "tag": "latency-11", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x447e289af5f30532bc03703ffc56ebe25db83d38a27218e98f1a45c22b35b710", "wall": 1796003277.0151858}
+{"ev": "lasna_check", "tag": "latency-12", "debt_wei": 0, "balance_wei": 2591911000000000000, "wall": 1796003295.9334998}
+{"ev": "unpause", "tag": "latency-12", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x7609edd09c8f9137c8f6aa34f79004a2d4d1d95f29df32043cea7e3d1c05d3e0", "wall": 1796003298.21744}
+{"ev": "unpause", "tag": "latency-12", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x38b82e3ce1410d7d7b55b3fdfb9bacb8b321d50e623397c90c4f7d8f7698311a", "wall": 1796003300.50518}
+{"ev": "lasna_check", "tag": "latency-13", "debt_wei": 0, "balance_wei": 2548463000000000000, "wall": 1796003316.369632}
+{"ev": "unpause", "tag": "latency-13", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xe4f25106923fd473c29b95247f6c07e79282bf12f31534c160862e4943c28e53", "wall": 1796003318.662017}
+{"ev": "unpause", "tag": "latency-13", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xe9a563bdd9afb852c596481ad8f367d208adefe295694cdec0cee894aae30cc7", "wall": 1796003324.4560351}
+{"ev": "lasna_check", "tag": "latency-14", "debt_wei": 0, "balance_wei": 2505013900000000000, "wall": 1796003337.8365812}
+{"ev": "unpause", "tag": "latency-14", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xfbb35302556a1875de8c1440124c7f9d5c56908822b3a703e6c8dd06e508fd1a", "wall": 1796003340.131419}
+{"ev": "unpause", "tag": "latency-14", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x3fb7b5d407f04470d9a49a5abdb21c5e962b551f857cfd85a14e2dc0e903be54", "wall": 1796003342.441683}
+{"ev": "lasna_check", "tag": "latency-15", "debt_wei": 0, "balance_wei": 2461565900000000000, "wall": 1796003358.15431}
+{"ev": "unpause", "tag": "latency-15", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x6e0807c2df3e60c8ad08323db8b10c2a8989dd3cdd6bda5af424df98f0c67ab9", "wall": 1796003360.469373}
+{"ev": "unpause", "tag": "latency-15", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xd9ee1f243eab37ebc74ad5e9c14463b07e68fe8152407f97e55661b0ff19590d", "wall": 1796003366.200544}
+{"ev": "lasna_check", "tag": "latency-16", "debt_wei": 0, "balance_wei": 2418116800000000000, "wall": 1796003398.5168571}
+{"ev": "unpause", "tag": "latency-16", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x8c453af9fb6aa7199f45ae1995354c8770cfbb6f93dffcc7a936fdebed56356f", "wall": 1796003400.813168}
+{"ev": "unpause", "tag": "latency-16", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xd462d1a59bf6b42e7178674e99750037fe0b6cd1026601bc532cdcb39104ae92", "wall": 1796003406.538744}
+{"ev": "lasna_check", "tag": "latency-17", "debt_wei": 0, "balance_wei": 2374668800000000000, "wall": 1796003427.304641}
+{"ev": "unpause", "tag": "latency-17", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x1592b76ff5846c48288375c49998e5db93ed0d5de6c34ed1671f5a1102ae1db6", "wall": 1796003429.597374}
+{"ev": "unpause", "tag": "latency-17", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x2b2cd3b4f696e5892658e8062c4587ea727ca5f23d4610fdb5819b8eae3ad0fc", "wall": 1796003435.382686}
+{"ev": "lasna_check", "tag": "latency-18", "debt_wei": 0, "balance_wei": 2331219700000000000, "wall": 1796003452.215287}
+{"ev": "unpause", "tag": "latency-18", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x07101fbb4eebb940b81cf8859cdc6501cb7b6e5309cda4229390e1a352e149f6", "wall": 1796003454.513498}
+{"ev": "unpause", "tag": "latency-18", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x230554884416f4121c1343d6fd61b99f2f6758f0e132e65fb1d8a345a20a1b4a", "wall": 1796003460.641015}
+{"ev": "lasna_check", "tag": "latency-19", "debt_wei": 0, "balance_wei": 2287771700000000000, "wall": 1796003474.787256}
+{"ev": "unpause", "tag": "latency-19", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xe87e4a7de3a8fa86acbadf603a9f2c653330b7efce091ba7f9b19fb6ffce2713", "wall": 1796003477.0723882}
+{"ev": "unpause", "tag": "latency-19", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xb2e11672fc78beb83a0dc366eca2190bee5b1ee3b3c52453d28ae15f77f6063a", "wall": 1796003479.351635}
+{"ev": "lasna_check", "tag": "latency-20", "debt_wei": 0, "balance_wei": 2244322600000000000, "wall": 1796003498.4570081}
+{"ev": "unpause", "tag": "latency-20", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x02ed4b8873000eec88e47808476719bb64fd2d17f995042d9d4a154c09494869", "wall": 1796003500.749683}
+{"ev": "unpause", "tag": "latency-20", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x244d8ba882b4a749d45cf34ed69c788a8eb7c6d2409bbfc9841512f53a627a5f", "wall": 1796003503.045034}
+{"ev": "lasna_check", "tag": "latency-21", "debt_wei": 0, "balance_wei": 2200874600000000000, "wall": 1796003523.744652}
+{"ev": "unpause", "tag": "latency-21", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x8dc5c5db415807bb89817d036ad22f6bfcd7e1660ee4e502a43963e26fe94628", "wall": 1796003526.0727732}
+{"ev": "unpause", "tag": "latency-21", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x1c082bb2a671530ab2f36b4b1b1b77f4946d5136f6b0a302f43c52eb1c126ee1", "wall": 1796003528.393785}
+{"ev": "lasna_check", "tag": "latency-22", "debt_wei": 0, "balance_wei": 2157425500000000000, "wall": 1796003547.179093}
+{"ev": "unpause", "tag": "latency-22", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xb3fd51ab8b8a7c9fc5753676242611a86a7ece5b9e44ac81db61f43e505c0eb6", "wall": 1796003549.570994}
+{"ev": "unpause", "tag": "latency-22", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x8b79b3efe2a372e357056cf2a690ba3a84422d4f3cad3355799d9f1c4fed43a9", "wall": 1796003555.334205}
+{"ev": "lasna_check", "tag": "latency-23", "debt_wei": 0, "balance_wei": 2113977500000000000, "wall": 1796003570.583232}
+{"ev": "unpause", "tag": "latency-23", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xe9883f035cbcd84f02ec28360c493358174817b82dbb97d16dd19f2d20285752", "wall": 1796003572.883904}
+{"ev": "unpause", "tag": "latency-23", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x887159e9f852ad19ff8049c20d33a27a1f640d33a4fb85f10fe40ed74f6e4b44", "wall": 1796003578.656857}
+{"ev": "lasna_check", "tag": "latency-24", "debt_wei": 0, "balance_wei": 2070528400000000000, "wall": 1796003595.608858}
+{"ev": "unpause", "tag": "latency-24", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x5950b708e9d3f5c193ec37821f63951e3b61f55a31c047b29a828a75c46b342b", "wall": 1796003597.913431}
+{"ev": "unpause", "tag": "latency-24", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xc08c523fbf8a802b5b3a5c6064dfdf2ac0184c8b7438b853d56d1e18b47769f7", "wall": 1796003600.2181602}
+{"ev": "lasna_check", "tag": "latency-25", "debt_wei": 0, "balance_wei": 2027080400000000000, "wall": 1796003618.3341281}
+{"ev": "unpause", "tag": "latency-25", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xedad0276330ec451d19a8ebe54e1cd2d51ad1cab5bdbc7d2cee5e5bd70f7ad6f", "wall": 1796003620.73028}
+{"ev": "lasna_check", "tag": "latency-26", "debt_wei": 0, "balance_wei": 2012621000000000000, "wall": 1796003630.490881}
+{"ev": "lasna_check", "tag": "race-1", "debt_wei": 0, "balance_wei": 2012621000000000000, "wall": 1796003650.4523368}
+{"ev": "unpause", "tag": "race-1", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x2c53fc63234b936d12126ad016777539e9c1dde35d7257cb337be90b4e1ec954", "wall": 1796003653.185271}
+{"ev": "lasna_check", "tag": "latency-27", "debt_wei": 0, "balance_wei": 2012621000000000000, "wall": 1796003819.9059572}
+{"ev": "lasna_check", "tag": "latency-28", "debt_wei": 0, "balance_wei": 1983632400000000000, "wall": 1796003835.824969}
+{"ev": "unpause", "tag": "latency-28", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x6fcb3e1993fd3c15d2297b323448936ab8f6d3b1fe0ac3d16fd9221e3e2bfa9d", "wall": 1796003838.089442}
+{"ev": "unpause", "tag": "latency-28", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x1a7b6382c6db1c8b699182c80eb48c19ec03fbe56b321ff64356247409f04839", "wall": 1796003843.71933}
+{"ev": "lasna_check", "tag": "race-1", "debt_wei": 0, "balance_wei": 1940183300000000000, "wall": 1796003901.416733}
+{"ev": "unpause", "tag": "race-1", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xd77d41cdeee79c53e02a2087a939e85f71c2f7e1bd3aebc0c1f4dc9807eca3a7", "wall": 1796003903.645956}
+{"ev": "unpause", "tag": "race-1", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xc5acd3aa49e40beaee514d4df0f5f328aaa46491e53296d423f7b5f906375d2c", "wall": 1796003909.240233}
+{"ev": "deposit", "vault": "0xaB48a578bBD168E900f1DE90D58e91B73bE77037", "amount": 100000000000000000000, "tx": "0x1a17780f29d02700d855a9a0c2f4c7495757d647c0048ff0678ddaaddd0839ed", "status": "0x1", "wall": 1796003919.264726}
+{"ev": "lasna_check", "tag": "race-1", "debt_wei": 0, "balance_wei": 1925723900000000000, "wall": 1796003983.921986}
+{"ev": "deposit", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "amount": 100000000000000000000, "tx": "0xd80853dcf71ca0b9adda4cc05f1d3ce5cabdf05197da9fd3c146cc52dfc3614a", "status": "0x1", "wall": 1796003999.9704242}
+{"ev": "lasna_check", "tag": "race-2", "debt_wei": 0, "balance_wei": 1896735300000000000, "wall": 1796004034.3070772}
+{"ev": "unpause", "tag": "race-2", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0x90cb7671f40839a35182c044418ca29a3905eda18548ff02372d073afc096842", "wall": 1796004036.543614}
+{"ev": "unpause", "tag": "race-2", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0x797160701d602651389c632b4dc6fbe793636e675de0893e21c20013120f589e", "wall": 1796004042.150657}
+{"ev": "deposit", "vault": "0xaB48a578bBD168E900f1DE90D58e91B73bE77037", "amount": 100000000000000000000, "tx": "0xe2183cb22177a0c8eaff8aee1ea54fbd5cfa018b11b7418a9b7fd095c38d18cd", "status": "0x1", "wall": 1796004050.6972759}
+{"ev": "deposit", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "amount": 20000000000000000000, "tx": "0x5bc27ff77019d8fafea0a57a36dbb9780f25e79473ca6166e17d7af8d2823247", "status": "0x1", "wall": 1796004053.382524}
+{"ev": "deposit", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "amount": 30000000000000000000, "tx": "0xa0fb570c32755735e6c7e501f04330ae2bb1a626282222087e72eade3cfc77a2", "status": "0x1", "wall": 1796004059.398596}
+{"ev": "lasna_check", "tag": "race-3", "debt_wei": 0, "balance_wei": 1853286200000000000, "wall": 1796004093.402486}
+{"ev": "unpause", "tag": "race-3", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "tx": "0xa6c0cbfb227dc7f7bbf8a971a5e60fec45c63bb4486231d6cc5d130c7d6b3bed", "wall": 1796004095.632032}
+{"ev": "unpause", "tag": "race-3", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "tx": "0xe12322822e50f21767ffc12ee67d63fc70f7c04538eb926b80524b815e83fb96", "wall": 1796004101.212215}
+{"ev": "deposit", "vault": "0xaB48a578bBD168E900f1DE90D58e91B73bE77037", "amount": 100000000000000000000, "tx": "0x1d0d4e73b0c50a11c3b114e222a3567f1eb0a26eb6371a35beacdc6352d357c6", "status": "0x1", "wall": 1796004110.3051698}
+{"ev": "deposit", "vault": "0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721", "amount": 20000000000000000000, "tx": "0x4f4fadde42e28c098f0703fbf40069a646d55cbef9036c5fc6a94d7e02cc4c66", "status": "0x1", "wall": 1796004116.330297}
+{"ev": "deposit", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "amount": 10000000000000000000, "tx": "0xc60b9bae574c0e6b021a443866e510666d94681e2915a14af95b64dc8ae31975", "status": "0x1", "wall": 1796004118.999687}

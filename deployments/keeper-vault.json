@@ -1,0 +1,12 @@
+{
+  "chainId": 1301,
+  "keeperVault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e",
+  "deployTx": "0xb65d62d9118a7c5145d0069b562acc65c701398327d0d6aa8612989dbb5676aa",
+  "keeper": "0xb6B46b5531629e7F9A81a5De41b00B3cb6E40ba7",
+  "keeperFundTx": "0xa1ea84906895343b9236f2957cc0d463dcdb37673e7b4e9cdd7de58d74e5b8bf",
+  "keeperKey": "derived, never stored: keccak256(deployerKey || utf8('snapline-keeper-v1'))",
+  "owner": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+  "asset": "0x218A48C35FC4A5Dc865B2d864f69777B0f22c96e",
+  "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+  "reactiveSender": "0x000000000000000000000000000000000000dEaD"
+}

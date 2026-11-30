@@ -8,7 +8,7 @@ export
 FORGE ?= forge
 CAST  ?= cast
 
-.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest set-vault attack latency latency-stats drain-demo status
+.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest set-vault attack debt-guard latency latency-stats drain-demo status
 
 build:
 	$(FORGE) build
@@ -48,7 +48,12 @@ set-vault:
 attack:
 	$(FORGE) script script/Attack.s.sol:Attack --rpc-url $(BASE_SEPOLIA_RPC) --broadcast
 
-## Live swap -> pause latency loops (LOOPS=20 by default; sends testnet txs; key from the secret store).
+## Reads Snapline's gas debt on Lasna; calls the public coverDebt() if it is non-zero (sends only then).
+debt-guard:
+	./script/debt_guard.sh
+
+## Live swap -> pause latency loops (LOOPS=20 by default; sends testnet txs; PRIVATE_KEY from .env).
+## Runs the debt guard before every loop.
 latency:
 	LOOPS=$(or $(LOOPS),20) ./script/latency.sh
 
@@ -58,7 +63,8 @@ latency-stats:
 
 ## With vs without Snapline drain demo (needs CONTROL_VAULT_ADDRESS; see deployments/DRAIN-DEMO.md).
 drain-demo:
-	secret-get tripwire-deployer privkey --env PRIVATE_KEY -- env PYTHONPATH=script python3 script/drain.py --out deployments/drain-demo.json
+	@test -n "$(PRIVATE_KEY)" || (echo "set PRIVATE_KEY in .env"; exit 1)
+	PYTHONPATH=script python3 script/drain.py --out deployments/drain-demo.json
 
 ## Read-only state of the three contracts.
 status:

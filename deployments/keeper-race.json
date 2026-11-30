@@ -1,0 +1,938 @@
+[
+ {
+  "run": 1,
+  "deposit": 100000000000000000000,
+  "step": 10000000000000000000,
+  "rounds": 10,
+  "txs": [
+   {
+    "round": 1,
+    "vault": "control",
+    "nonce": 160,
+    "tx": "0x2e3c18f2865a1fc97ff7055a3f953c6fbac3ef254455f1edab64f6fcf4d5c825",
+    "t": 0.0,
+    "status": "ok",
+    "block": 69151577
+   },
+   {
+    "round": 1,
+    "vault": "snapline",
+    "nonce": 161,
+    "tx": "0x7f184f18289bb935078a4d0e68497338b26c8f67f592a7c83fbaad058d69f3ec",
+    "t": 0.472,
+    "status": "ok",
+    "block": 69151577
+   },
+   {
+    "round": 1,
+    "vault": "keeper",
+    "nonce": 162,
+    "tx": "0x2adae1dbaa18f2a6c993ccd1a5f8d872e4adaff23035940d6f1a16ad7a56fd9a",
+    "t": 0.948,
+    "status": "ok",
+    "block": 69151578
+   },
+   {
+    "round": 2,
+    "vault": "snapline",
+    "nonce": 163,
+    "tx": "0xb1de12af18ab6d7feb1f47ace1736c7b63c4a9067ed271c29cf119e88b44593f",
+    "t": 1.43,
+    "status": "ok",
+    "block": 69151578
+   },
+   {
+    "round": 2,
+    "vault": "keeper",
+    "nonce": 164,
+    "tx": "0xe7079937a91a15bb8816b5f7a3d98ff6763e160fe829ae12a7cf44c1073ad3f0",
+    "t": 1.902,
+    "status": "ok",
+    "block": 69151579
+   },
+   {
+    "round": 2,
+    "vault": "control",
+    "nonce": 165,
+    "tx": "0xb7118457b83cf7f0436c2538449871181db7695e7b189fd3ad08b0be34765736",
+    "t": 2.372,
+    "status": "ok",
+    "block": 69151579
+   },
+   {
+    "round": 3,
+    "vault": "keeper",
+    "nonce": 166,
+    "tx": "0xffc4b431a2101b12111829026bdedb9c8742eeb6c84cb41f49b4b51c589a4bb5",
+    "t": 2.842,
+    "status": "ok",
+    "block": 69151580
+   },
+   {
+    "round": 3,
+    "vault": "control",
+    "nonce": 167,
+    "tx": "0xa4c11e6cc38dc49d5d4c591037b005cc96b8d505d0f9a4cfa9b40c8f6a571956",
+    "t": 3.314,
+    "status": "ok",
+    "block": 69151580
+   },
+   {
+    "round": 3,
+    "vault": "snapline",
+    "nonce": 168,
+    "tx": "0x3f32d237897b1648271db17ba3a4a1cc51fab72891c34a8d3b010b812d1662f2",
+    "t": 3.782,
+    "status": "reverted",
+    "block": 69151581
+   },
+   {
+    "round": 4,
+    "vault": "control",
+    "nonce": 169,
+    "tx": "0x55c3f8b58ab16a2f46b6fbf8b4ed7ac24e6e293ce9e5c763032b7b90d67d17b3",
+    "t": 4.255,
+    "status": "ok",
+    "block": 69151581
+   },
+   {
+    "round": 4,
+    "vault": "snapline",
+    "nonce": 170,
+    "tx": "0x51d341c8781d8812dbc74186169939a5a8a9c37ac14d6c4d07fc407f53ce7366",
+    "t": 4.723,
+    "status": "reverted",
+    "block": 69151582
+   },
+   {
+    "round": 4,
+    "vault": "keeper",
+    "nonce": 171,
+    "tx": "0xf805789e0e54c4c6adbf8548a24b49f7d633a195997e968a39da1b4eda942ead",
+    "t": 5.191,
+    "status": "reverted",
+    "block": 69151582
+   },
+   {
+    "round": 5,
+    "vault": "snapline",
+    "nonce": 172,
+    "tx": "0x250418c457dfda34edbc16967b872e62cf70fdf014216c237f50e4ed25d52e00",
+    "t": 5.658,
+    "status": "reverted",
+    "block": 69151582
+   },
+   {
+    "round": 5,
+    "vault": "keeper",
+    "nonce": 173,
+    "tx": "0x4cb75a07591f9541e6b50e60a3085582b49c0ea5748a4eba550021ae741bf205",
+    "t": 6.129,
+    "status": "reverted",
+    "block": 69151583
+   },
+   {
+    "round": 5,
+    "vault": "control",
+    "nonce": 174,
+    "tx": "0xc44a4237507438e2237c6f865bf0630d6e814f087ce2cc22d880d511b6fc6688",
+    "t": 6.598,
+    "status": "ok",
+    "block": 69151583
+   },
+   {
+    "round": 6,
+    "vault": "keeper",
+    "nonce": 175,
+    "tx": "0xf8de80469a5a2b921ef429ab7d61195ba674c01fb0abd9f3356c7db4ece0a1a2",
+    "t": 7.066,
+    "status": "reverted",
+    "block": 69151584
+   },
+   {
+    "round": 6,
+    "vault": "control",
+    "nonce": 176,
+    "tx": "0xfe9527bb7b0a60c081e5b2406de6453bdf4001a77ff95e50f1bf61364db2cb89",
+    "t": 7.543,
+    "status": "ok",
+    "block": 69151584
+   },
+   {
+    "round": 6,
+    "vault": "snapline",
+    "nonce": 177,
+    "tx": "0x70c88fe29fe9d372a01ddd836057c29048560f386ccfffca9772f79c94927fe9",
+    "t": 8.012,
+    "status": "reverted",
+    "block": 69151585
+   },
+   {
+    "round": 7,
+    "vault": "control",
+    "nonce": 178,
+    "tx": "0x4eca16ae46a4a9d05f371f0b6ce26dd82ed8d3d0b981e5da7acc304eafc39c74",
+    "t": 8.48,
+    "status": "ok",
+    "block": 69151585
+   },
+   {
+    "round": 7,
+    "vault": "snapline",
+    "nonce": 179,
+    "tx": "0x50cb2c843a0e6e3f04a3b7a7b9c64682bfab3979f01f34a82b6183c7c0a7144a",
+    "t": 8.948,
+    "status": "reverted",
+    "block": 69151586
+   },
+   {
+    "round": 7,
+    "vault": "keeper",
+    "nonce": 180,
+    "tx": "0xd070a17328b386ccdda9950a1e59b3b8ccec0d92ec040f964a2b1f599c66d56a",
+    "t": 9.419,
+    "status": "reverted",
+    "block": 69151586
+   },
+   {
+    "round": 8,
+    "vault": "snapline",
+    "nonce": 181,
+    "tx": "0x40f4871cbdcfd19a7b183fa0b12b873b34db2bfd9e8428c19b223766d1ed001a",
+    "t": 9.888,
+    "status": "reverted",
+    "block": 69151587
+   },
+   {
+    "round": 8,
+    "vault": "keeper",
+    "nonce": 182,
+    "tx": "0x783b104e5c3cbf5ca138de7ec9e2979b64fbe5ba75b74e55c4c5c9673267999d",
+    "t": 10.357,
+    "status": "reverted",
+    "block": 69151587
+   },
+   {
+    "round": 8,
+    "vault": "control",
+    "nonce": 183,
+    "tx": "0x0d76389d122a9f3cbf0d46211a9b788f10a0abedf4d40df96aba20bfb74ec140",
+    "t": 10.826,
+    "status": "ok",
+    "block": 69151588
+   },
+   {
+    "round": 9,
+    "vault": "keeper",
+    "nonce": 184,
+    "tx": "0x08d8e3eb7fc120a3b02f040beafe28344ba4a2de91a31f01f9ed456b8dd8c367",
+    "t": 11.292,
+    "status": "reverted",
+    "block": 69151588
+   },
+   {
+    "round": 9,
+    "vault": "control",
+    "nonce": 185,
+    "tx": "0xae6a3c4a95ed83659cb538ddacb76729c7938c79200bff83bc3996b0c704df1d",
+    "t": 11.765,
+    "status": "ok",
+    "block": 69151589
+   },
+   {
+    "round": 9,
+    "vault": "snapline",
+    "nonce": 186,
+    "tx": "0x86fe47a44be3dd98429b2b6cba64adfffe29f216c87c1c29d2a413841d353cfb",
+    "t": 12.232,
+    "status": "reverted",
+    "block": 69151589
+   },
+   {
+    "round": 10,
+    "vault": "control",
+    "nonce": 187,
+    "tx": "0x37f5be1b30bf3b06381f9ae341efb4d297474435f210c2ed34cc6ca5c1ae1b7c",
+    "t": 12.703,
+    "status": "ok",
+    "block": 69151589
+   },
+   {
+    "round": 10,
+    "vault": "snapline",
+    "nonce": 188,
+    "tx": "0x9000b8e99f9a3fc8d0eab4d10e3363bd233157ff90bf091ca9d9a5e29d1017a7",
+    "t": 13.17,
+    "status": "reverted",
+    "block": 69151590
+   },
+   {
+    "round": 10,
+    "vault": "keeper",
+    "nonce": 189,
+    "tx": "0x6d64ba6f9845305ee168f60cb4c7a1fa9db5f3541202541c0811e13ee9b5d77f",
+    "t": 13.633,
+    "status": "reverted",
+    "block": 69151590
+   }
+  ],
+  "note": "",
+  "keeper_mode": "block",
+  "before": {
+   "control": 100000000000000000000,
+   "snapline": 100000000000000000000,
+   "keeper": 0
+  },
+  "swap_tx": "0x3ede98be305330fd72464e378f5c922b0132d83a53164c851261082db61b664f",
+  "direction": "token1->token0",
+  "snap_pause_tx": "0x6a448269247435d4cbd433147e322d136e44872152f442ad32f99cb112e99279",
+  "snap_pause_block": 69151579,
+  "keeper_pause_tx": "0x721a480d296278b90dd22e2501f7e6be561d83924a0cbe67f69c8eb57373bb7f",
+  "keeper_pause_block": 69151580,
+  "after": {
+   "control": 0,
+   "snapline": 80000000000000000000,
+   "keeper": 70000000000000000000
+  },
+  "lost": {
+   "control": 100000000000000000000,
+   "snapline": 20000000000000000000,
+   "keeper": -70000000000000000000
+  },
+  "ok_withdrawals": {
+   "control": 10,
+   "snapline": 2,
+   "keeper": 3
+  },
+  "lost_from_ok_withdrawals": {
+   "control": 100,
+   "snapline": 20,
+   "keeper": 30
+  },
+  "lost_raw_note": "raw lost used a stale pre-deposit balance read for the keeper vault; use lost_from_ok_withdrawals"
+ },
+ {
+  "run": 2,
+  "deposit": 100000000000000000000,
+  "step": 10000000000000000000,
+  "rounds": 10,
+  "txs": [
+   {
+    "round": 1,
+    "vault": "control",
+    "nonce": 195,
+    "tx": "0xde6933d96d25c4f3fa1a78238a70af5db4530a205c738903b12d9bbed9f17936",
+    "t": 0.0,
+    "status": "ok",
+    "block": 69151636
+   },
+   {
+    "round": 1,
+    "vault": "snapline",
+    "nonce": 196,
+    "tx": "0x8fdd9ec49c3f9f81c967e18f55654d7783c0cfe4538d7fd9384695b3b4c921d0",
+    "t": 0.481,
+    "status": "ok",
+    "block": 69151637
+   },
+   {
+    "round": 1,
+    "vault": "keeper",
+    "nonce": 197,
+    "tx": "0x7cc4da5b3117dada50374e3f1a6f4f01660881bc13116a12a037a1ac3c8ddc0c",
+    "t": 0.962,
+    "status": "ok",
+    "block": 69151637
+   },
+   {
+    "round": 2,
+    "vault": "snapline",
+    "nonce": 198,
+    "tx": "0x474c0e492fc39091e2abd42d23f3b9415d06061dd4ce82288c036b40050a5ef3",
+    "t": 1.443,
+    "status": "ok",
+    "block": 69151638
+   },
+   {
+    "round": 2,
+    "vault": "keeper",
+    "nonce": 199,
+    "tx": "0x897ecdd0be3e9ec7ef1b353edf2b4d2acfe1775abb837437f73d41f171f32101",
+    "t": 1.916,
+    "status": "reverted",
+    "block": 69151638
+   },
+   {
+    "round": 2,
+    "vault": "control",
+    "nonce": 200,
+    "tx": "0xca703cf02df6251f5de07bc61838734054d84c8e65965bbde3e063aa2d166401",
+    "t": 2.384,
+    "status": "ok",
+    "block": 69151639
+   },
+   {
+    "round": 3,
+    "vault": "keeper",
+    "nonce": 201,
+    "tx": "0x8a739efdae0f16615845d119a8424f5437963ef40c5807d25b7ec8b1220bb7c4",
+    "t": 2.849,
+    "status": "reverted",
+    "block": 69151639
+   },
+   {
+    "round": 3,
+    "vault": "control",
+    "nonce": 202,
+    "tx": "0x80d2fd56f25305cd3d1b612a43497f76aa8de3e3d63544d28eeb59a4366b86fe",
+    "t": 3.319,
+    "status": "ok",
+    "block": 69151640
+   },
+   {
+    "round": 3,
+    "vault": "snapline",
+    "nonce": 203,
+    "tx": "0xb6ac90d60d13cb007b5347d853b93c99f777258f8b964be4579198b07dbd4056",
+    "t": 3.792,
+    "status": "reverted",
+    "block": 69151640
+   },
+   {
+    "round": 4,
+    "vault": "control",
+    "nonce": 204,
+    "tx": "0xec6f9fc98dec37f74bc21006da5aa13a5a340d3808465c2232d39f4bea73d99c",
+    "t": 4.263,
+    "status": "ok",
+    "block": 69151640
+   },
+   {
+    "round": 4,
+    "vault": "snapline",
+    "nonce": 205,
+    "tx": "0xf96668675e90f55a6ec4d22a182a911afe5d99bc73777372aa27dcbfcc23befc",
+    "t": 4.737,
+    "status": "reverted",
+    "block": 69151641
+   },
+   {
+    "round": 4,
+    "vault": "keeper",
+    "nonce": 206,
+    "tx": "0x7a3a3c81a2ace5001d81dc94a5b3acdca95ad0966429684281fff375792673c0",
+    "t": 5.203,
+    "status": "reverted",
+    "block": 69151641
+   },
+   {
+    "round": 5,
+    "vault": "snapline",
+    "nonce": 207,
+    "tx": "0x661d54d6cf5f95112bf12cd293d9459797f52664cce06c5b71b3d71b0eed678f",
+    "t": 5.673,
+    "status": "reverted",
+    "block": 69151642
+   },
+   {
+    "round": 5,
+    "vault": "keeper",
+    "nonce": 208,
+    "tx": "0xf957e7f52f631f3faafd8a5f262e096ddc78c4d31b2eebf937cb1e97e085f2a2",
+    "t": 6.142,
+    "status": "reverted",
+    "block": 69151642
+   },
+   {
+    "round": 5,
+    "vault": "control",
+    "nonce": 209,
+    "tx": "0x0720fde72ce76e263463cf237d83f11ec53c7f271f3db73b01c9be6d90110609",
+    "t": 6.613,
+    "status": "ok",
+    "block": 69151643
+   },
+   {
+    "round": 6,
+    "vault": "keeper",
+    "nonce": 210,
+    "tx": "0x4cc4dec3aca662b199a812423a6eaa4f82a8cda0a5e14107a81b99acd0c0b819",
+    "t": 7.084,
+    "status": "reverted",
+    "block": 69151643
+   },
+   {
+    "round": 6,
+    "vault": "control",
+    "nonce": 211,
+    "tx": "0xb5abf8ceab07a46187635d422e6ec441ada232878783f9e16fd1a8a12afe4ee4",
+    "t": 7.555,
+    "status": "ok",
+    "block": 69151644
+   },
+   {
+    "round": 6,
+    "vault": "snapline",
+    "nonce": 212,
+    "tx": "0xcd259fff002b8c5dc5a472bc75dc736ed1507c2c1e5b31e993be26f20b3a09ac",
+    "t": 8.024,
+    "status": "reverted",
+    "block": 69151644
+   },
+   {
+    "round": 7,
+    "vault": "control",
+    "nonce": 213,
+    "tx": "0x245c0b0fad6f9e76354914c679b56ae34d4b8700ab15c265ba72ca508f3cced4",
+    "t": 8.492,
+    "status": "ok",
+    "block": 69151645
+   },
+   {
+    "round": 7,
+    "vault": "snapline",
+    "nonce": 214,
+    "tx": "0x3cffee567051530ed75774b6fd6ec62adf4bb2925a39f7e780b9e14d4a016cf9",
+    "t": 8.957,
+    "status": "reverted",
+    "block": 69151645
+   },
+   {
+    "round": 7,
+    "vault": "keeper",
+    "nonce": 215,
+    "tx": "0xd3e8be15690f1df8abc994d548766d65fde369472ab53b37ae09280a9ee33d1f",
+    "t": 9.427,
+    "status": "reverted",
+    "block": 69151646
+   },
+   {
+    "round": 8,
+    "vault": "snapline",
+    "nonce": 216,
+    "tx": "0x93ccd92bba23187a089f73da92f24caad77c0fcd305b000819c56d4029d34702",
+    "t": 9.892,
+    "status": "reverted",
+    "block": 69151646
+   },
+   {
+    "round": 8,
+    "vault": "keeper",
+    "nonce": 217,
+    "tx": "0x82668c89184d807024897f8ea63518e4066b0f9159436eabf95c20ccf0439e0d",
+    "t": 10.361,
+    "status": "reverted",
+    "block": 69151647
+   },
+   {
+    "round": 8,
+    "vault": "control",
+    "nonce": 218,
+    "tx": "0x743a45439bb01e90d915700052f66cce062a76eca52fb2707fff8ec70c7f4a08",
+    "t": 10.828,
+    "status": "ok",
+    "block": 69151647
+   },
+   {
+    "round": 9,
+    "vault": "keeper",
+    "nonce": 219,
+    "tx": "0x162ea56c1a3d6efdceeee51daf5b366f59534de156014016ebdfd4b7e289415f",
+    "t": 11.304,
+    "status": "reverted",
+    "block": 69151647
+   },
+   {
+    "round": 9,
+    "vault": "control",
+    "nonce": 220,
+    "tx": "0xd0f5da175e71c85326d8e06cf74395de17573cadd41fb28ac422747563b91758",
+    "t": 11.77,
+    "status": "ok",
+    "block": 69151648
+   },
+   {
+    "round": 9,
+    "vault": "snapline",
+    "nonce": 221,
+    "tx": "0x9da1d3b1a2cca7d7a3dcb6376bde714e501d481a0e8895ff3cdbfc8f682e2b98",
+    "t": 12.236,
+    "status": "reverted",
+    "block": 69151648
+   },
+   {
+    "round": 10,
+    "vault": "control",
+    "nonce": 222,
+    "tx": "0xffd3958b853cc2d98ddc0a4491658d3f71dd55d187ef46a3b4d40cd58c827f0a",
+    "t": 12.701,
+    "status": "ok",
+    "block": 69151649
+   },
+   {
+    "round": 10,
+    "vault": "snapline",
+    "nonce": 223,
+    "tx": "0x9e60bbf27e45e0405e38f435f204025599b01d8ad3285ebb6e1468cdb4e576cb",
+    "t": 13.173,
+    "status": "reverted",
+    "block": 69151649
+   },
+   {
+    "round": 10,
+    "vault": "keeper",
+    "nonce": 224,
+    "tx": "0x0ba258690b10438c0efb3f45c53144e841c70e9e5c0e7364bd123ff095c7bee2",
+    "t": 13.639,
+    "status": "reverted",
+    "block": 69151650
+   }
+  ],
+  "note": "",
+  "keeper_mode": "block",
+  "before": {
+   "control": 100000000000000000000,
+   "snapline": 100000000000000000000,
+   "keeper": 70000000000000000000
+  },
+  "swap_tx": "0xde7c7df97f4aee558cc60ae46bc3e1f37dd0ff0709972b7418b7d8ae50ed118b",
+  "direction": "token0->token1",
+  "snap_pause_tx": "0xd7dd6f993881c7e056e6ab332cafd07f03d4e26444aa03586f2cd769e347a734",
+  "snap_pause_block": 69151638,
+  "keeper_pause_tx": "0xd8dd72560890699bfd3d7580ff63522752b74160c1d5f3e6fb6bf09649ebea35",
+  "keeper_pause_block": 69151638,
+  "after": {
+   "control": 0,
+   "snapline": 80000000000000000000,
+   "keeper": 90000000000000000000
+  },
+  "lost": {
+   "control": 100000000000000000000,
+   "snapline": 20000000000000000000,
+   "keeper": -20000000000000000000
+  },
+  "ok_withdrawals": {
+   "control": 10,
+   "snapline": 2,
+   "keeper": 1
+  },
+  "lost_from_ok_withdrawals": {
+   "control": 100,
+   "snapline": 20,
+   "keeper": 10
+  },
+  "lost_raw_note": "raw lost used a stale pre-deposit balance read for the keeper vault; use lost_from_ok_withdrawals"
+ },
+ {
+  "run": 3,
+  "deposit": 100000000000000000000,
+  "step": 10000000000000000000,
+  "rounds": 10,
+  "txs": [
+   {
+    "round": 1,
+    "vault": "control",
+    "nonce": 230,
+    "tx": "0xd186c810b20e222db0f35d66593d82fec8b3b040f3db28048a846e5e4c493b71",
+    "t": 0.0,
+    "status": "ok",
+    "block": 69151696
+   },
+   {
+    "round": 1,
+    "vault": "snapline",
+    "nonce": 231,
+    "tx": "0x2ad1e4e17404418450446fdbbd35c1902a88bff3ea67923c041bb4ec6751297a",
+    "t": 0.469,
+    "status": "ok",
+    "block": 69151696
+   },
+   {
+    "round": 1,
+    "vault": "keeper",
+    "nonce": 232,
+    "tx": "0xa56db07c09ac3fbedc64a137046fe5956915bc302cd0bf16b6b34e419a91194b",
+    "t": 0.939,
+    "status": "ok",
+    "block": 69151697
+   },
+   {
+    "round": 2,
+    "vault": "snapline",
+    "nonce": 233,
+    "tx": "0x9c81acd5cc1143703b1f891244513c34dd6531ef113c153a03a7f76e57abfb79",
+    "t": 1.411,
+    "status": "ok",
+    "block": 69151697
+   },
+   {
+    "round": 2,
+    "vault": "keeper",
+    "nonce": 234,
+    "tx": "0x54f7e0cbc9ab5dbd3ffe21ef35bc90db217e9d326d753117f2c693bbf18db77b",
+    "t": 1.886,
+    "status": "ok",
+    "block": 69151698
+   },
+   {
+    "round": 2,
+    "vault": "control",
+    "nonce": 235,
+    "tx": "0x0afc7940ac9e23f7999925000b9ef3bbecd25ea0c37f15a9f1c888d0f5af3e11",
+    "t": 2.358,
+    "status": "ok",
+    "block": 69151698
+   },
+   {
+    "round": 3,
+    "vault": "keeper",
+    "nonce": 236,
+    "tx": "0x623ba9b8f84bae546d7795f99d1e5fa66b17e4d5f8918e5c51d8ab09ecd9beea",
+    "t": 2.823,
+    "status": "ok",
+    "block": 69151699
+   },
+   {
+    "round": 3,
+    "vault": "control",
+    "nonce": 237,
+    "tx": "0x399ba547f4601b4f63b691b1c07fb0f912b473aa9489ce2abfe9c687c2ff8e2a",
+    "t": 3.291,
+    "status": "ok",
+    "block": 69151699
+   },
+   {
+    "round": 3,
+    "vault": "snapline",
+    "nonce": 238,
+    "tx": "0xa9cefb962801885e66078a1917a9a15b2c3408add586700a121349741d6fd526",
+    "t": 3.764,
+    "status": "reverted",
+    "block": 69151700
+   },
+   {
+    "round": 4,
+    "vault": "control",
+    "nonce": 239,
+    "tx": "0x2286340fc1031cb9dc9ba3f1c939f5dab4c40e43bc0f5b8563d92f4a05b4b752",
+    "t": 4.234,
+    "status": "ok",
+    "block": 69151700
+   },
+   {
+    "round": 4,
+    "vault": "snapline",
+    "nonce": 240,
+    "tx": "0x7db3025073b1ae01185fdfa3ae1a23e4bfb5ddebe3635076576ac919b1634fe2",
+    "t": 4.707,
+    "status": "reverted",
+    "block": 69151701
+   },
+   {
+    "round": 4,
+    "vault": "keeper",
+    "nonce": 241,
+    "tx": "0xfba79a40d5e64dbd439c1bd2e4e12dec8610510acf5b557a3c830ad479d61d4e",
+    "t": 5.172,
+    "status": "reverted",
+    "block": 69151701
+   },
+   {
+    "round": 5,
+    "vault": "snapline",
+    "nonce": 242,
+    "tx": "0x2f2a65c3fc993d7e5632eb92d01fcc4b68a5c292647cb2885e404f15ec0ad8ee",
+    "t": 5.645,
+    "status": "reverted",
+    "block": 69151701
+   },
+   {
+    "round": 5,
+    "vault": "keeper",
+    "nonce": 243,
+    "tx": "0x343572162227d1a2002f30ea9920d1144620903ee7d903cb04ee330ca307a4d4",
+    "t": 6.117,
+    "status": "reverted",
+    "block": 69151702
+   },
+   {
+    "round": 5,
+    "vault": "control",
+    "nonce": 244,
+    "tx": "0x31acbceafd5d56908b122e9e2339ed7839119c226fd53902d6b39de351272b91",
+    "t": 6.584,
+    "status": "ok",
+    "block": 69151702
+   },
+   {
+    "round": 6,
+    "vault": "keeper",
+    "nonce": 245,
+    "tx": "0x9f5f50c72f579293ba4657afbb551c94ac36d8d7d131974af7ec12ae7e045807",
+    "t": 7.051,
+    "status": "reverted",
+    "block": 69151703
+   },
+   {
+    "round": 6,
+    "vault": "control",
+    "nonce": 246,
+    "tx": "0x8736440cfe8a75acf435db949ae44920875aba937c11b4686b8dfe33a9d6bdc4",
+    "t": 7.518,
+    "status": "ok",
+    "block": 69151703
+   },
+   {
+    "round": 6,
+    "vault": "snapline",
+    "nonce": 247,
+    "tx": "0x6690b9e636c7cadd7045a4309132abd1f489b0ef60387d2157e5047b0dddbf0f",
+    "t": 7.983,
+    "status": "reverted",
+    "block": 69151704
+   },
+   {
+    "round": 7,
+    "vault": "control",
+    "nonce": 248,
+    "tx": "0x1c35b177c9f6ccd7b2c2de1adb84af84f049373d991f3e29cd17b15a072cb226",
+    "t": 8.453,
+    "status": "ok",
+    "block": 69151704
+   },
+   {
+    "round": 7,
+    "vault": "snapline",
+    "nonce": 249,
+    "tx": "0xc3d298f5ab665f86969bc2bb397186c04b7704957ba76477b7bf0fa788dea657",
+    "t": 8.924,
+    "status": "reverted",
+    "block": 69151705
+   },
+   {
+    "round": 7,
+    "vault": "keeper",
+    "nonce": 250,
+    "tx": "0x587d50e6ef0d77bd67e416c59dac1a387eb9de07e451e0ce0120b32c3fcfecf9",
+    "t": 9.392,
+    "status": "reverted",
+    "block": 69151705
+   },
+   {
+    "round": 8,
+    "vault": "snapline",
+    "nonce": 251,
+    "tx": "0xa269cb53bc7b40c75c3247c6101200c8fe9596c2bc03063552a289fce50aa1ed",
+    "t": 9.86,
+    "status": "reverted",
+    "block": 69151706
+   },
+   {
+    "round": 8,
+    "vault": "keeper",
+    "nonce": 252,
+    "tx": "0x0653ecc315a58492da44df9691bdb7f98520fd766e61e3088156126576bc864d",
+    "t": 10.328,
+    "status": "reverted",
+    "block": 69151706
+   },
+   {
+    "round": 8,
+    "vault": "control",
+    "nonce": 253,
+    "tx": "0x1da2fab835777afece5e5f8d8e3466e525d79e054f3ffcc87fbeb1d86b46b572",
+    "t": 10.796,
+    "status": "ok",
+    "block": 69151707
+   },
+   {
+    "round": 9,
+    "vault": "keeper",
+    "nonce": 254,
+    "tx": "0xef749108cfe8e3002716487bd09e9c68e4d39dbe9ba718e08c5417d1ab1c272d",
+    "t": 11.276,
+    "status": "reverted",
+    "block": 69151707
+   },
+   {
+    "round": 9,
+    "vault": "control",
+    "nonce": 255,
+    "tx": "0x99c8adb6ffe7721daf7bdd94da74d181aa7cea95f13cded5c1b45941aedaf7d8",
+    "t": 11.747,
+    "status": "ok",
+    "block": 69151708
+   },
+   {
+    "round": 9,
+    "vault": "snapline",
+    "nonce": 256,
+    "tx": "0x77abcf4510df1d3c8fcf4d700ffd6cbf1bc29675f57e0d0a726f8845e8aa3824",
+    "t": 12.217,
+    "status": "reverted",
+    "block": 69151708
+   },
+   {
+    "round": 10,
+    "vault": "control",
+    "nonce": 257,
+    "tx": "0x262b7e335dc779039d930e273ed3b68d7ec8fcfc283b9fa121af528b10147695",
+    "t": 12.686,
+    "status": "ok",
+    "block": 69151708
+   },
+   {
+    "round": 10,
+    "vault": "snapline",
+    "nonce": 258,
+    "tx": "0x5fc0d1ee1a8fdc23552ba7fb4f538aa6d18635aa0bbe3aa62d1ba7522027b3be",
+    "t": 13.157,
+    "status": "reverted",
+    "block": 69151709
+   },
+   {
+    "round": 10,
+    "vault": "keeper",
+    "nonce": 259,
+    "tx": "0x35e553d46a1beb609256dd432eb97c93f43b40c9aebb9868df11562f5d4efa5c",
+    "t": 13.625,
+    "status": "reverted",
+    "block": 69151709
+   }
+  ],
+  "note": "",
+  "keeper_mode": "block",
+  "before": {
+   "control": 100000000000000000000,
+   "snapline": 100000000000000000000,
+   "keeper": 90000000000000000000
+  },
+  "swap_tx": "0x05dcffff148daa4e820f287a379bc29ba6791b3bb7c5da3a3b4bc04d533b3f58",
+  "direction": "token1->token0",
+  "snap_pause_tx": "0xa4f0e993b77f644b70f4a1f0aac133014712781914f575cdd6a96b4df1f488af",
+  "snap_pause_block": 69151698,
+  "keeper_pause_tx": "0x8f0f7a53315f031085ced3f52ba2ec704e6d48906b943c45dda3e9791e44b66e",
+  "keeper_pause_block": 69151699,
+  "after": {
+   "control": 0,
+   "snapline": 80000000000000000000,
+   "keeper": 70000000000000000000
+  },
+  "lost": {
+   "control": 100000000000000000000,
+   "snapline": 20000000000000000000,
+   "keeper": 20000000000000000000
+  },
+  "ok_withdrawals": {
+   "control": 10,
+   "snapline": 2,
+   "keeper": 3
+  },
+  "lost_from_ok_withdrawals": {
+   "control": 100,
+   "snapline": 20,
+   "keeper": 30
+  },
+  "lost_raw_note": "raw lost used a stale pre-deposit balance read for the keeper vault; use lost_from_ok_withdrawals"
+ }
+]
