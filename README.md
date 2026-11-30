@@ -1,6 +1,6 @@
 # Snapline
 
-[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 44 offline tests, docs link check)
+[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 54 offline tests, docs link check)
 
 **Demo video (2:36):** https://youtu.be/iBYbAQhViaQ
 
@@ -132,6 +132,26 @@ One swap trips Snapline, and then an attacker tries 10 withdrawals from each vau
 
 **Before/after:** without Snapline the attacker took 100% of the deposit; with Snapline, 0%. This was one run on testnets. The attacker script started withdrawing straight after the swap, about one tx every 1.2-1.5 s. The pause landed 2 s after the swap (chain clock), before the first protected withdrawal at 4 s, so the pause won. An attacker who exits in the same block as the swap would still win (see Honest limits). These are simple deposit vaults that stand in for a real drain. Details and every tx: [deployments/DRAIN-DEMO.md](deployments/DRAIN-DEMO.md).
 
+## Lending-market drain: with and without Snapline
+
+A lending vault ([`src/LendingVault.sol`](src/LendingVault.sol)) prices its collateral from the **spot reserves** of
+the pool Snapline watches and lends up to 75% of that value. One manipulation swap raises the collateral price from
+2,000 to 4,495.5, so 100 slETH of collateral (really worth 200,000 slUSD) suddenly backs 337,162 slUSD of loans.
+Pool, both vaults and Snapline's origin and destination are all on Unichain Sepolia, as a lending market reads its
+price on its own chain. The attacker deposits 100 slETH in each vault, swaps, then borrows 10,000 slUSD from each
+vault about once per second (36 rounds).
+
+| 3 live runs, same settings | borrowed (slUSD) | bad debt per run (slUSD) | pause |
+|---|---|---|---|
+| control vault (no Snapline) | 330,000 in each run | **130,000** in each run | none |
+| protected vault (Snapline) | 0, 0 and 10,000 | **0** in each run | 2 blocks / 2 s after the swap, e.g. [run 1](https://sepolia.uniscan.xyz/tx/0x32f28f36d18c33c0c2f63eecd30880a975a5934cea3e37c927634869b9e4ec1d) |
+
+**Before/after:** without Snapline the lenders lost 130,000 slUSD per run (390,000 over 3 runs); with Snapline, 0.
+In run 3 one 10,000 borrow landed in the pause block just before the pause; it stayed under the fair limit. Mock
+pool and testnet liquidity; a single full-size borrow in the block right after the swap would still beat the pause.
+Every tx, the per-run numbers and the limits: [deployments/LENDING-DEMO.md](deployments/LENDING-DEMO.md), raw record
+[deployments/lending-demo.json](deployments/lending-demo.json).
+
 ## Where the reactive logic lives
 
 | what | where |
@@ -217,7 +237,7 @@ Snapline can only pause. It has no way to unpause.
 - **Coarse signals.** The signals are price and depth of one pool against thresholds. They will miss attacks that do not move that pool, and they can trip on a real, large market move. Tripping on a real move is safe, because a false trip only pauses the vault until a human checks it.
 - **Gas credit on Lasna.** A reactive contract pays for each run from its balance on Lasna; once its debt passes its balance, the network stops running it and missed events are not replayed. 1 REACT lasted about 50 reactive txs here, and loop 24's feedback was lost that way. Fix: fund it and call the public `coverDebt()` ([Snapline.sol#L383](src/Snapline.sol#L383)), and watch `debt(address)` on the system contract `0x8888...8888`.
 - **The reference price at deploy.** A reactive contract cannot read the origin chain, so Snapline needs a reference price before it can judge a move. `make deploy-reactive` reads the pool's reserves just before deploying ([script/seed.py](script/seed.py): price = r1·1e18/r0, depth = √(r0·r1)) and passes them to the constructor, so the first `Sync` after deploy is already checked: v2's first live swap tripped (epoch 1, [deployments/testnet-v2.json](deployments/testnet-v2.json)). The seed is only as good as the reserves at deploy time: if the pool is already being manipulated then, the seed is wrong. With no seed (both arguments 0), the first `Sync` becomes the reference and cannot trip ([Snapline.sol#L218-L222](src/Snapline.sol#L218-L222)); v1 was deployed that way, which is why its loop 1 set the `Baseline` instead of pausing ([deployments/LATENCY.md](deployments/LATENCY.md)).
-- **Test setup only.** This is a testnet deployment with a mock pool and a simple deposit vault. It has not been audited.
+- **Test setup only.** This is a testnet deployment with a mock pool, a simple deposit vault and a lending vault that prices from spot on purpose. It has not been audited.
 - **Keys.** By default every script signs with an encrypted Foundry keystore (`--account snapline-deployer`; the keeper has its own, `snapline-keeper`), so no key appears on the command line or in `ps`; tx [0x82d0a7b5…](https://lasna.reactscan.net/tx/0x82d0a7b5f6338ee81a24f4f98e8efe2713834df7c15b7df92cd9a41ca3972d17) was sent this way. One helper builds the signer flags for all scripts ([signer.sh](script/signer.sh), [signer.py](script/signer.py)). If no keystore is set, they fall back to `PRIVATE_KEY` with `--private-key` and print a warning; on a shared machine that key is visible to other users while a command runs, so use the fallback only for CI or quick tests.
 
 ## Why it matters
@@ -260,7 +280,7 @@ Then run the targets in this order:
 git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
 # (already cloned without --recursive? run: git submodule update --init --recursive)
 make build
-make test               # 44 tests, offline
+make test               # 54 tests, offline
 make deploy-origin      # tokens + MockPair + liquidity on Base Sepolia -> set PAIR_ADDRESS
 make deploy-reactive    # Snapline on Lasna, seeded from the pool's live reserves -> set SNAPLINE_ADDRESS
 make deploy-dest        # svUSD + ProtectedVault on Unichain Sepolia   -> set VAULT_ADDRESS
@@ -278,13 +298,14 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tests
 
-`forge test` runs 44 tests in 5 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
+`forge test` runs 54 tests in 6 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
 
 - [test/FaultScenarios.t.sol](test/FaultScenarios.t.sol), 17 tests: trips, retries, duplicate and stale epochs, feedback and re-arm, retire.
 - [test/AccessControl.t.sol](test/AccessControl.t.sol), 12 tests: spoofed callbacks, owner-only functions.
 - [test/NoRevertFuzz.t.sol](test/NoRevertFuzz.t.sol), 7 fuzz tests: `react()` never reverts on random logs, reserves, vault events or event sequences, in any state.
 - [test/KeeperVault.t.sol](test/KeeperVault.t.sol), 5 tests: the keeper-comparison vault used in the benchmark.
 - [test/SeededBaseline.t.sol](test/SeededBaseline.t.sol), 3 tests: with a constructor seed the first `Sync` after deploy trips (`test_FirstSyncTripsWhenSeeded`); without one it only sets the reference; a half seed is rejected.
+- [test/LendingVault.t.sol](test/LendingVault.t.sol), 10 tests: the lending-drain vault: borrow up to LTV of spot, the control over-borrows after a manipulation swap, the same-chain Snapline pauses the protected vault and blocks the borrow, repay stays open while paused, spoofed callers and strangers are refused, `writeOff` books the bad debt.
 
 The tests named for the judging points:
 - spoofed caller: `testFuzz_T10_DirectCallReverts`, `testFuzz_T10_ForeignReactiveContractReverts` (AccessControl)

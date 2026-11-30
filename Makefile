@@ -9,7 +9,8 @@ FORGE ?= forge
 CAST  ?= cast
 
 CALLBACK_PROXY ?= 0x775c9B990ADe401060B78D0e98684eEf8d2466C1
-.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats drain-demo status
+.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats drain-demo status \
+	deploy-lending deploy-lending-snapline deploy-lending-vault lending-set-vault lending-demo
 
 build:
 	$(FORGE) build
@@ -83,3 +84,30 @@ status:
 	$(CAST) call $(SNAPLINE_ADDRESS) "state()(uint8)" --rpc-url $(LASNA_RPC)
 	$(CAST) call $(SNAPLINE_ADDRESS) "epoch()(uint256)" --rpc-url $(LASNA_RPC)
 	$(CAST) call $(VAULT_ADDRESS) "paused()(bool)" --rpc-url $(UNICHAIN_SEPOLIA_RPC)
+
+## Lending-market drain demo, all on Unichain Sepolia (see deployments/LENDING-DEMO.md). Order:
+## deploy-lending -> deploy-lending-snapline -> deploy-lending-vault -> lending-set-vault. Paste each printed
+## LEND_* address into .env before the next step. Snapline here watches the vault's own chain (origin = dest).
+deploy-lending:
+	./script/signed.sh $(FORGE) script script/DeployLending.s.sol:DeployLendingPool --rpc-url $(UNICHAIN_SEPOLIA_RPC) --broadcast
+
+deploy-lending-snapline:
+	@test -n "$(LEND_PAIR)" || (echo "set LEND_PAIR first (make deploy-lending)"; exit 1)
+	@SEED="$$(python3 script/seed.py $(LEND_PAIR) $(UNICHAIN_SEPOLIA_RPC))" && echo "seed price/depth: $$SEED" && \
+	./script/signed.sh $(FORGE) create src/Snapline.sol:Snapline --rpc-url $(LASNA_RPC) \
+		--broadcast --value $(REACTIVE_FUNDING) --constructor-args \
+		$(DEST_CHAIN_ID) $(LEND_PAIR) $(DEST_CHAIN_ID) $(WATCH_ID) $(PRICE_DEVIATION_BPS) \
+		$(DEPTH_DROP_BPS) $(REFRESH_INTERVAL) $(RETRY_AFTER) $(CALLBACK_GAS_LIMIT) $$SEED
+
+deploy-lending-vault:
+	@test -n "$(LEND_SNAPLINE)" || (echo "set LEND_SNAPLINE first (make deploy-lending-snapline)"; exit 1)
+	./script/signed.sh $(FORGE) script script/DeployLending.s.sol:DeployLendingVault --rpc-url $(UNICHAIN_SEPOLIA_RPC) --broadcast
+
+lending-set-vault:
+	@test -n "$(LEND_VAULT)" || (echo "set LEND_VAULT first (make deploy-lending-vault)"; exit 1)
+	@./script/signed.sh $(CAST) send $(LEND_SNAPLINE) "setVault(address)" $(LEND_VAULT) --rpc-url $(LASNA_RPC)
+
+## Live over-borrow runs against the control and protected lending vaults (RUNS=3 by default; testnet txs).
+lending-demo:
+	@bash -c '. script/signer.sh && snapline_signer'
+	PYTHONPATH=script python3 script/lend_drain.py --runs $(or $(RUNS),3) --out deployments/lending-demo.json
