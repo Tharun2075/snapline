@@ -95,10 +95,15 @@ def send_retry(chain, to, sig, *args):
             time.sleep(2)
 
 
+NO_KEEPER = False
+
+
 def reset(tag):
     """Human path: owner un-pauses both protected vaults; wait for Snapline ARMED and the keeper re-armed."""
     lasna_check(tag)
     t_unpause = time.time()
+    if not paused(KVAULT):
+        t_unpause = 0  # keeper vault already live: an ARMED keeper needs no fresh state write
     for v in (L.VAULT, KVAULT):
         if paused(v):
             txh = send_retry("uni", v, "unpause()")
@@ -110,6 +115,11 @@ def reset(tag):
         log(ev="rearm", tag=tag, tx=txh)
     if not L.wait_state(L.ARMED):
         raise RuntimeError(f"Snapline did not re-arm (state {L.snap_state()})")
+    if NO_KEEPER:  # keeper-outage run: refuse if a keeper daemon is still alive, skip the keeper re-arm wait
+        if subprocess.run(["pgrep", "-f", "script/keeper.py --poll"], capture_output=True).returncode == 0:
+            raise RuntimeError("--no-keeper but a keeper.py process is running")
+        time.sleep(3)
+        return {"mode": "down"}
     t_end = time.time() + 60
     while time.time() < t_end:
         ks = keeper_state()
@@ -262,7 +272,7 @@ def run_race(a, who):
                 except Exception as ex:
                     t["status"] = f"no-receipt {str(ex)[-60:]}"
         for v, k in ((L.VAULT, "snap"), (KVAULT, "keeper")):
-            lg, _ = L.poll_log("uni", v, [L.VAULT_PAUSED], uni_from, timeout=60)
+            lg, _ = L.poll_log("uni", v, [L.VAULT_PAUSED], uni_from, timeout=20 if NO_KEEPER and v == KVAULT else 60)
             rec[f"{k}_pause_tx"] = lg["transactionHash"] if lg else None
             rec[f"{k}_pause_block"] = int(lg["blockNumber"], 16) if lg else None
         rec["after"] = {names[v]: bal_of(v, who) for v in names}
@@ -277,7 +287,7 @@ def run_race(a, who):
 
 
 def main():
-    global EV
+    global EV, NO_KEEPER
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["latency", "race"])
     ap.add_argument("--loops", type=int, default=10)
@@ -290,7 +300,9 @@ def main():
     ap.add_argument("--race-out", default="deployments/keeper-race.json")
     ap.add_argument("--events", default="deployments/keeper-bench-events.jsonl")
     ap.add_argument("--start-dir", type=int, default=1)
+    ap.add_argument("--no-keeper", action="store_true", help="keeper-outage run: no keeper daemon may be running")
     a = ap.parse_args()
+    NO_KEEPER = a.no_keeper
     EV = open(a.events, "a")
     who = me()
     if a.mode == "latency":

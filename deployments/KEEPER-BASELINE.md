@@ -56,7 +56,25 @@ on the same testnet setup, and says plainly where it is as good.
 | 27 | 12 | ok | [0xc7c27e10](https://sepolia.basescan.org/tx/0xc7c27e10cfa7931c45384fc35d1ff55e112adb58dad12e9a0fede21f72d00827) | [0x4f4a109b](https://sepolia.uniscan.xyz/tx/0x4f4a109bab8e2d6da48c1e38b4befa860f1574e05d9eba7f982d1b6e58fab20e) | 2 / 4.73 | [0xf3475abd](https://sepolia.uniscan.xyz/tx/0xf3475abd6d08c41d29d76d7b825d1aee66517e66518253d2fa81cdf7b560e82c) | 6 / 8.93 |  |
 | 28 | 12 | ok | [0xa0506601](https://sepolia.basescan.org/tx/0xa0506601d0575228ddc918cad46ea207159a19da4c5c76201fa03543c881fd7b) | [0x0b6d0e4f](https://sepolia.uniscan.xyz/tx/0x0b6d0e4f77668c101b03a700d9ef643292ec963ad9db9456201b6ac9d065822f) | 2 / 4.74 | [0x51804afe](https://sepolia.uniscan.xyz/tx/0x51804afeb2aa1e5f71f7272d5f484f2354034004efc82ac8547ab64f8b439d56) | 7 / 9.77 |  |
 
-## 2. Concurrent drain race (n=3)
+## 2. Concurrent drain race (n=23, keeper running)
+Batches: r4 = the 3 runs in the table below (full tx lists), r6 = 20 more runs in 4 chunks of 5 (2026-11-30, same setup,
+every tx hash per run in [keeper-race.json](keeper-race.json), `batch` field). Summary: `python3 script/keeper_race_stats.py`.
+Loss = successful withdrawals x 10 svUSD, out of 100 per vault per run.
+
+| Vault | n | min | median | mean | max | 95% CI of mean | runs with 0 loss |
+|---|---|---|---|---|---|---|---|
+| unprotected control | 23 | 100 | 100 | 100.0 | 100 | 100.0 to 100.0 | 0 |
+| Snapline | 23 | 20 | 20 | 20.0 | 20 | 20.0 to 20.0 | 0 |
+| per-block keeper | 23 | 10 | 30 | 22.2 | 30 | 18.7 to 25.7 | 0 |
+
+- Interval method: percentile bootstrap of the mean, 10 000 resamples, seed 1 (stdlib, in the script). Snapline and control lost the
+  same amount in all 23 runs, so their interval has zero width; that says the runs were identical, not that the true spread is zero.
+- Keeper vault losses: 30 in 12 runs, 20 in 4, 10 in 7. Per run vs Snapline: Snapline lost less in 12, tie in 4, keeper lost less in 7.
+- Both bots paused in all 23 runs. Keeper pause block minus Snapline pause block: -1 (5 runs), 0 (6), +1 (9), +2 (3). Each block the
+  keeper is later lets about one more withdrawal through; when it lands in the same block or earlier it can lose less than Snapline.
+- Every Snapline run let exactly 2 withdrawals through (the swap block plus the Reactive hop), so Snapline's loss did not vary at all.
+
+The r4 runs with full withdrawal tx lists:
 A drainer holding 100 svUSD in each of the three vaults sends pre-signed 10 svUSD withdrawals to all three, from t=0
 (same moment as the tripping swap), one round per second for 10 rounds (30 tx per run, nonces fixed). The keeper ran in block mode.
 
@@ -83,6 +101,24 @@ A drainer holding 100 svUSD in each of the three vaults sends pre-signed 10 svUS
 - run 3 snapline: [r1 ok t=0.469s](https://sepolia.uniscan.xyz/tx/0x2ad1e4e17404418450446fdbbd35c1902a88bff3ea67923c041bb4ec6751297a) [r2 ok t=1.411s](https://sepolia.uniscan.xyz/tx/0x9c81acd5cc1143703b1f891244513c34dd6531ef113c153a03a7f76e57abfb79) [r3 reverted t=3.764s](https://sepolia.uniscan.xyz/tx/0xa9cefb962801885e66078a1917a9a15b2c3408add586700a121349741d6fd526) [r4 reverted t=4.707s](https://sepolia.uniscan.xyz/tx/0x7db3025073b1ae01185fdfa3ae1a23e4bfb5ddebe3635076576ac919b1634fe2) [r5 reverted t=5.645s](https://sepolia.uniscan.xyz/tx/0x2f2a65c3fc993d7e5632eb92d01fcc4b68a5c292647cb2885e404f15ec0ad8ee) [r6 reverted t=7.983s](https://sepolia.uniscan.xyz/tx/0x6690b9e636c7cadd7045a4309132abd1f489b0ef60387d2157e5047b0dddbf0f) [r7 reverted t=8.924s](https://sepolia.uniscan.xyz/tx/0xc3d298f5ab665f86969bc2bb397186c04b7704957ba76477b7bf0fa788dea657) [r8 reverted t=9.86s](https://sepolia.uniscan.xyz/tx/0xa269cb53bc7b40c75c3247c6101200c8fe9596c2bc03063552a289fce50aa1ed) [r9 reverted t=12.217s](https://sepolia.uniscan.xyz/tx/0x77abcf4510df1d3c8fcf4d700ffd6cbf1bc29675f57e0d0a726f8845e8aa3824) [r10 reverted t=13.157s](https://sepolia.uniscan.xyz/tx/0x5fc0d1ee1a8fdc23552ba7fb4f538aa6d18635aa0bbe3aa62d1ba7522027b3be)
 - run 3 keeper: [r1 ok t=0.939s](https://sepolia.uniscan.xyz/tx/0xa56db07c09ac3fbedc64a137046fe5956915bc302cd0bf16b6b34e419a91194b) [r2 ok t=1.886s](https://sepolia.uniscan.xyz/tx/0x54f7e0cbc9ab5dbd3ffe21ef35bc90db217e9d326d753117f2c693bbf18db77b) [r3 ok t=2.823s](https://sepolia.uniscan.xyz/tx/0x623ba9b8f84bae546d7795f99d1e5fa66b17e4d5f8918e5c51d8ab09ecd9beea) [r4 reverted t=5.172s](https://sepolia.uniscan.xyz/tx/0xfba79a40d5e64dbd439c1bd2e4e12dec8610510acf5b557a3c830ad479d61d4e) [r5 reverted t=6.117s](https://sepolia.uniscan.xyz/tx/0x343572162227d1a2002f30ea9920d1144620903ee7d903cb04ee330ca307a4d4) [r6 reverted t=7.051s](https://sepolia.uniscan.xyz/tx/0x9f5f50c72f579293ba4657afbb551c94ac36d8d7d131974af7ec12ae7e045807) [r7 reverted t=9.392s](https://sepolia.uniscan.xyz/tx/0x587d50e6ef0d77bd67e416c59dac1a387eb9de07e451e0ce0120b32c3fcfecf9) [r8 reverted t=10.328s](https://sepolia.uniscan.xyz/tx/0x0653ecc315a58492da44df9691bdb7f98520fd766e61e3088156126576bc864d) [r9 reverted t=11.276s](https://sepolia.uniscan.xyz/tx/0xef749108cfe8e3002716487bd09e9c68e4d39dbe9ba718e08c5417d1ab1c272d) [r10 reverted t=13.625s](https://sepolia.uniscan.xyz/tx/0x35e553d46a1beb609256dd432eb97c93f43b40c9aebb9868df11562f5d4efa5c)
 
+## Keeper down (n=3)
+The keeper process was stopped (`pkill`, then `pgrep -f "script/keeper.py --poll"` empty) and the same race was run 3 times with
+`keeper_bench.py --race --no-keeper`, which refuses to start while any keeper process is alive. Rows: `scenario` = `keeper-down` in
+[keeper-race.json](keeper-race.json).
+
+| Vault | n | min | median | max | paused |
+|---|---|---|---|---|---|
+| unprotected control | 3 | 100 | 100 | 100 | - |
+| Snapline | 3 | 20 | 20 | 20 | 3 / 3 |
+| keeper vault (no keeper) | 3 | 100 | 100 | 100 | 0 / 3 |
+
+- Expected result, now measured: a keeper is only as good as the machine running it. Snapline needed nothing from us to pause.
+- Sample run 1: swap [0x57086f00](https://sepolia.basescan.org/tx/0x57086f00301654a0588c64ea3ede9436639a849df1fa0c0802daa3220115eecc),
+  Snapline pause [0xe723e5c7](https://sepolia.uniscan.xyz/tx/0xe723e5c740c70b6a982796ece4a51f5addf305c4cf39bc657971e378bc185df9)
+  (block 69155339), no keeper pause.
+- This is the simplest failure (process gone). A keeper on hosted infrastructure with redundancy would not fail this way; it would
+  still need a funded key with pause rights and someone to run and pay for it.
+
 ## 3. Hosted keeper cadence
 I tried to quote official docs in 2 fetches (Chainlink automation concepts page: 404; OpenZeppelin Defender actions page: redirect to the
 docs home). I could not quote one, so this file makes no claim about how often hosted keepers check. Leads from an automated research pass,
@@ -90,13 +126,15 @@ not re-opened by me: Gelato automate-sdk on npm ("60s time interval trigger as d
 Chainlink docs say upkeeps are simulated "frequently" with no number; OpenZeppelin Monitor uses a per-network cron_schedule.
 
 ## Honest reading
-- A self-run keeper that checks every block is about as fast as Snapline here: chain median 3 s vs 2 s, within about one Unichain block,
-  and in the race it lost 70 svUSD vs Snapline's 60 over 3 runs (one 10 svUSD withdrawal, run 2 it lost less). n is small; call it a tie.
+- A self-run keeper that checks every block is about as fast as Snapline here: chain median 3 s vs 2 s, within about one Unichain block.
+  In the race over 23 runs it lost a mean 22.2 svUSD (95% CI 18.7 to 25.7) vs Snapline's 20.0; Snapline lost less in 12 runs, the
+  keeper in 7. That is a small gap of about one 10 svUSD withdrawal at most, not a speed edge worth selling.
 - A keeper that checks every 12 s is clearly slower (median 7 s vs 2 s on chain) and would let more withdrawals through.
 - So speed is not Snapline's edge over a well-run bot. What Snapline still has, backed by this setup:
   - no off-chain server to keep online and no hot key: the keeper needs a funded EOA key on a machine that polls 24/7 (here a
     derived key and a python process); Snapline's pause comes from the Reactive callback proxy with no key on our side;
   - no single operator: if our keeper machine or its RPC is down, nothing pauses; Snapline runs on the Reactive network;
   - on-chain audit trail: each Snapline pause has a Lasna reactive tx tied to the origin event; the keeper's decision lives in local logs only.
-- Not tested here: keeper or Snapline under RPC outage, gas spikes or Lasna congestion. Snapline depends on Lasna debt staying covered
+- Keeper down (section below): with the keeper process stopped, its vault lost 100 of 100 like the unprotected one; Snapline still lost 20.
+- Not tested here: RPC outage, gas spikes or Lasna congestion. Snapline depends on Lasna debt staying covered
   (debt was 0 in all 33 checks during these runs).

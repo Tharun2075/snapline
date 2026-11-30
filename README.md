@@ -51,7 +51,15 @@ The alternative a protocol would pick is an off-chain keeper bot with a pause ro
 | Snapline, run 2 (same swaps as the 12 s keeper) | 11 | 2 / 3 | 5.06 / 5.96 |
 | keeper checking every 12 s | 11 | 7 / 9 | 9.61 / 11.40 |
 
-Concurrent race (one tripping swap, drainer withdraws 10 of 100 per round from all three vaults at once, 3 runs): unprotected vault lost 100/100/100, Snapline vault 20/20/20, per-block keeper vault 30/10/30. A keeper that checks every block is as fast as Snapline, so speed alone is not our edge against it; what Snapline removes is the 24/7 server, the hot key with pause rights, and the single operator, and it leaves an on-chain record of every decision on Lasna. Small samples (n = 3 races); RPC outages and gas spikes were not tested.
+Concurrent race (one tripping swap, drainer withdraws 10 of 100 per round from all three vaults at once), loss in svUSD:
+
+| Vault | keeper running, n = 23: median (min-max), mean [95% CI] | keeper stopped, n = 3: median (min-max) |
+|---|---|---|
+| unprotected | 100 (100-100), 100.0 | 100 (100-100) |
+| Snapline | 20 (20-20), 20.0 | 20 (20-20) |
+| per-block keeper | 30 (10-30), 22.2 [18.7-25.7] | 100 (100-100), never paused |
+
+CI: bootstrap of the mean, 10 000 resamples. With the keeper running, Snapline lost less in 12 runs, the keeper in 7, tie in 4: a keeper that checks every block is about as fast as Snapline, so speed is not our edge against it. With the keeper process stopped, its vault was drained like the unprotected one while Snapline still paused. What Snapline removes is the 24/7 server, the hot key with pause rights, and the single operator, and it leaves an on-chain record of every decision on Lasna. Not tested: RPC outages, gas spikes, a redundant hosted keeper.
 
 You can check the vault's state yourself. The latency runs and the drain demo have paused and unpaused it many times since, so `paused()` may return either value. The tx logs above are the proof.
 

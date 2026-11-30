@@ -85,3 +85,66 @@
 {"ev": "baseline", "why": "unpaused", "price": 2000000000000000000011, "depth": 45027361643371033099160, "block": 65411173, "block_ts": 1796004103, "wall": 1796004103.85058}
 {"ev": "trip", "block": 65411276, "price": 2419340000000000000012, "depth": 45033502994354565707078, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x8f0f7a53315f031085ced3f52ba2ec704e6d48906b943c45dda3e9791e44b66e", "seen_wall": 1796004123.9815319, "sent_wall": 1796004126.013918, "wall": 1796004126.013927}
 {"ev": "vault_paused_seen", "wall": 1796004128.7278259}
+{"ev": "baseline", "why": "start", "price": 2419340000000000000012, "depth": 45033502994354565707078, "block": 65426612, "block_ts": 1796007191, "wall": 1796007191.652544}
+{"ev": "start", "mode": "block", "keeper": "0xb6B46b5531629e7F9A81a5De41b00B3cb6E40ba7", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "price_bps": 500, "depth_bps": 3000, "refresh": 300, "wall": 1796007191.6528692}
+{"ev": "trip", "block": 65426806, "price": 2926603017800000000013, "depth": 45039645182966387568522, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xd8129cd962c4db212c9fbb8dfb7e73fac89bf03340606d6971b2e66beceb38d4", "seen_wall": 1796007229.872393, "sent_wall": 1796007230.8106859, "wall": 1796007230.810696}
+{"ev": "vault_paused_seen", "wall": 1796007233.5235898}
+{"ev": "baseline", "why": "unpaused", "price": 2926603017800000000013, "depth": 45039645182966387568522, "block": 65427003, "block_ts": 1796007269, "wall": 1796007269.67837}
+{"ev": "trip", "block": 65427090, "price": 2419340000000000000011, "depth": 45045788209320744091840, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0xe5d58b69b2ef43be78c39247ceaff6effaf290f5ccd9a3a31b97d38d2f424083", "seen_wall": 1796007286.766488, "sent_wall": 1796007288.792682, "wall": 1796007288.792693}
+{"ev": "vault_paused_seen", "wall": 1796007291.507502}
+{"ev": "baseline", "why": "unpaused", "price": 2419340000000000000011, "depth": 45045788209320744091840, "block": 65427290, "block_ts": 1796007326, "wall": 1796007327.129559}
+{"ev": "trip", "block": 65427393, "price": 2926603017800000000011, "depth": 45051932073531896267524, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x5d9ab9354868f8baed940c02a9c9b417b10e3e16140e5518ee17a56a0cb38d64", "seen_wall": 1796007347.3879979, "sent_wall": 1796007348.114656, "wall": 1796007348.1146722}
+{"ev": "vault_paused_seen", "wall": 1796007350.801446}
+{"ev": "baseline", "why": "unpaused", "price": 2926603017800000000011, "depth": 45051932073531896267524, "block": 65427593, "block_ts": 1796007387, "wall": 1796007387.738392}
+{"ev": "trip", "block": 65427696, "price": 2419340000000000000013, "depth": 45058076775714120670225, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0xc545c7a2f03e16bc9fac05c808c14705033039fd5939dc55558270cfec827186", "seen_wall": 1796007408.010591, "sent_wall": 1796007410.042114, "wall": 1796007410.04213}
+{"ev": "vault_paused_seen", "wall": 1796007412.7459042}
+{"ev": "baseline", "why": "unpaused", "price": 2419340000000000000013, "depth": 45058076775714120670225, "block": 65427894, "block_ts": 1796007447, "wall": 1796007448.0443678}
+{"ev": "trip", "block": 65427998, "price": 2926603017800000000014, "depth": 45064222315981709461029, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xed413b7d85096993b89308e23053431e6ff6c29615e55507c8d68bc0fabfbd51", "seen_wall": 1796007468.28568, "sent_wall": 1796007469.004852, "wall": 1796007469.004863}
+{"ev": "vault_paused_seen", "wall": 1796007471.706794}
+{"ev": "baseline", "why": "unpaused", "price": 2926603017800000000014, "depth": 45064222315981709461029, "block": 65428226, "block_ts": 1796007514, "wall": 1796007514.3398888}
+{"ev": "baseline", "why": "start", "price": 3540223872542126000018, "depth": 45082663966439817612454, "block": 65430559, "block_ts": 1796007980, "wall": 1796007980.903178}
+{"ev": "start", "mode": "block", "keeper": "0xb6B46b5531629e7F9A81a5De41b00B3cb6E40ba7", "vault": "0x1649980B7Fd4953BE22206f3dC3796FCAc436a4e", "price_bps": 500, "depth_bps": 3000, "refresh": 300, "wall": 1796007980.903254}
+{"ev": "trip", "block": 65430805, "price": 4282502611898033558437, "depth": 45088812860192097367677, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xc8b8efcb5fc781328c15be0b8df9f09e0b91e91af4eeb85072aaad5b6067bdba", "seen_wall": 1796008029.603544, "sent_wall": 1796008030.322809, "wall": 1796008030.3228211}
+{"ev": "vault_paused_seen", "wall": 1796008033.0375931}
+{"ev": "baseline", "why": "unpaused", "price": 4282502611898033558437, "depth": 45088812860192097367677, "block": 65430998, "block_ts": 1796008068, "wall": 1796008068.8030012}
+{"ev": "trip", "block": 65431084, "price": 3540223872542126000014, "depth": 45094962592601436185987, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0x64815407052768811669c0ab7f24e5dab47adf4572da9e0cc62e4649fa86c15e", "seen_wall": 1796008085.500962, "sent_wall": 1796008087.5361621, "wall": 1796008087.536174}
+{"ev": "vault_paused_seen", "wall": 1796008090.237012}
+{"ev": "baseline", "why": "unpaused", "price": 3540223872542126000014, "depth": 45094962592601436185987, "block": 65431261, "block_ts": 1796008121, "wall": 1796008121.4082649}
+{"ev": "trip", "block": 65431349, "price": 4282502611898033558431, "depth": 45101113163782219791284, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x819ef9936648168128f88973ffbb5b883202a682e33a3f9ada982933b4cbe702", "seen_wall": 1796008138.4125152, "sent_wall": 1796008139.131119, "wall": 1796008139.131136}
+{"ev": "vault_paused_seen", "wall": 1796008141.827803}
+{"ev": "baseline", "why": "unpaused", "price": 4282502611898033558431, "depth": 45101113163782219791284, "block": 65431549, "block_ts": 1796008178, "wall": 1796008178.854694}
+{"ev": "trip", "block": 65431636, "price": 3540223872542126000018, "depth": 45107264573848849508607, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0xf42a5f8609d9f884fa05cb32081c4cad026b3206ab8581c928318bcdcb24d077", "seen_wall": 1796008195.8150709, "sent_wall": 1796008197.862747, "wall": 1796008197.8627598}
+{"ev": "vault_paused_seen", "wall": 1796008200.548893}
+{"ev": "baseline", "why": "unpaused", "price": 3540223872542126000018, "depth": 45107264573848849508607, "block": 65431831, "block_ts": 1796008235, "wall": 1796008235.30219}
+{"ev": "trip", "block": 65431934, "price": 4282502611898033558440, "depth": 45113416822915742266455, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x805e8ee981f0e8155305167fbbd21ced14789cbb7f2b085ec48094082b5a4426", "seen_wall": 1796008255.505016, "sent_wall": 1796008256.219924, "wall": 1796008256.219937}
+{"ev": "vault_paused_seen", "wall": 1796008258.922901}
+{"ev": "baseline", "why": "unpaused", "price": 4282502611898033558440, "depth": 45113416822915742266455, "block": 65432140, "block_ts": 1796008296, "wall": 1796008297.129475}
+{"ev": "trip", "block": 65432243, "price": 5180414934534694254637, "depth": 45119569911097330598783, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x154a1e39f1532f55f0478589dae33944c06238a9a5522cdb43c97b87b41064e0", "seen_wall": 1796008317.319221, "sent_wall": 1796008319.346563, "wall": 1796008319.346576}
+{"ev": "vault_paused_seen", "wall": 1796008322.035192}
+{"ev": "baseline", "why": "unpaused", "price": 5180414934534694254637, "depth": 45119569911097330598783, "block": 65432443, "block_ts": 1796008357, "wall": 1796008357.696809}
+{"ev": "trip", "block": 65432528, "price": 4282502611898033558442, "depth": 45125723838508062647183, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0x4e7b05a88e7c1f33cf1b1ba43362a5287e0343336c94e8c3a50f40822a72be9b", "seen_wall": 1796008374.2875898, "sent_wall": 1796008375.007521, "wall": 1796008375.007539}
+{"ev": "vault_paused_seen", "wall": 1796008377.699548}
+{"ev": "baseline", "why": "unpaused", "price": 4282502611898033558442, "depth": 45125723838508062647183, "block": 65432730, "block_ts": 1796008414, "wall": 1796008415.1772108}
+{"ev": "trip", "block": 65432833, "price": 5180414934534694254639, "depth": 45131878605262402163014, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xbd4ebe7595e40857e4741e2ab6b1b5830b8bf4d841a0271407b476365d536b9d", "seen_wall": 1796008435.384834, "sent_wall": 1796008437.4167721, "wall": 1796008437.416785}
+{"ev": "vault_paused_seen", "wall": 1796008440.0969229}
+{"ev": "baseline", "why": "unpaused", "price": 5180414934534694254639, "depth": 45131878605262402163014, "block": 65433034, "block_ts": 1796008475, "wall": 1796008475.946429}
+{"ev": "trip", "block": 65433154, "price": 4282502611898033558446, "depth": 45138034211474828509508, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0xe75872357d56142a42c5b733bcad9d40d94c506ebdb1f8114d6caf1c2a48afe9", "seen_wall": 1796008499.403532, "sent_wall": 1796008501.4325209, "wall": 1796008501.432534}
+{"ev": "vault_paused_seen", "wall": 1796008504.121793}
+{"ev": "baseline", "why": "unpaused", "price": 4282502611898033558446, "depth": 45138034211474828509508, "block": 65433350, "block_ts": 1796008538, "wall": 1796008539.2071629}
+{"ev": "trip", "block": 65433455, "price": 5180414934534694254639, "depth": 45144190657259836663951, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xb2edccc02a64668ed8dd9bcf3286e03a2a82c3de014272968657d4a68f4cacef", "seen_wall": 1796008559.667991, "sent_wall": 1796008560.389966, "wall": 1796008560.3899798}
+{"ev": "vault_paused_seen", "wall": 1796008563.119457}
+{"ev": "baseline", "why": "unpaused", "price": 5180414934534694254639, "depth": 45144190657259836663951, "block": 65433662, "block_ts": 1796008601, "wall": 1796008601.511295}
+{"ev": "trip", "block": 65433749, "price": 6266592533858583599008, "depth": 45150347942731937219690, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xc5ee59189eb809da4442595f3bf67c95588e4f3fb0627f52ba668cedc2c3e9ea", "seen_wall": 1796008618.450974, "sent_wall": 1796008620.4834719, "wall": 1796008620.483487}
+{"ev": "vault_paused_seen", "wall": 1796008623.178454}
+{"ev": "baseline", "why": "unpaused", "price": 6266592533858583599008, "depth": 45150347942731937219690, "block": 65433932, "block_ts": 1796008655, "wall": 1796008655.661299}
+{"ev": "trip", "block": 65434020, "price": 5180414934534694254640, "depth": 45156506068005656388423, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0x68927803a72bbef0b5044c42a5643513b1c0efec5b6448e404e9aed91b631d11", "seen_wall": 1796008672.723304, "sent_wall": 1796008673.439285, "wall": 1796008673.439302}
+{"ev": "vault_paused_seen", "wall": 1796008676.146954}
+{"ev": "baseline", "why": "unpaused", "price": 5180414934534694254640, "depth": 45156506068005656388423, "block": 65434203, "block_ts": 1796008709, "wall": 1796008709.7933812}
+{"ev": "trip", "block": 65434290, "price": 6266592533858583599002, "depth": 45162665033195536002266, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0x5713a4f15146918a3a33412edd77a61908ba0d502b8316e3a7ab826abe7c659b", "seen_wall": 1796008726.747348, "sent_wall": 1796008728.810306, "wall": 1796008728.81032}
+{"ev": "vault_paused_seen", "wall": 1796008731.5402749}
+{"ev": "baseline", "why": "unpaused", "price": 6266592533858583599002, "depth": 45162665033195536002266, "block": 65434486, "block_ts": 1796008766, "wall": 1796008766.425557}
+{"ev": "trip", "block": 65434574, "price": 5180414934534694254647, "depth": 45168824838416133515776, "move_bps": 1733, "drop_bps": 0, "reason": 1, "tx": "0x68de89b5325108fe92a1d2f99f2a6297392078c83b1c0162ec455675ad74b5cd", "seen_wall": 1796008783.595867, "sent_wall": 1796008784.31218, "wall": 1796008784.312198}
+{"ev": "vault_paused_seen", "wall": 1796008787.005656}
+{"ev": "baseline", "why": "unpaused", "price": 5180414934534694254647, "depth": 45168824838416133515776, "block": 65434752, "block_ts": 1796008819, "wall": 1796008819.5246248}
+{"ev": "trip", "block": 65434854, "price": 6266592533858583599009, "depth": 45174985483782022008306, "move_bps": 2096, "drop_bps": 0, "reason": 1, "tx": "0xcc18392ea046834cd61a3e06adcb65b2e0c30475fe12868f1fbe5ce15d984d7d", "seen_wall": 1796008839.417807, "sent_wall": 1796008841.443281, "wall": 1796008841.443295}
+{"ev": "vault_paused_seen", "wall": 1796008844.1629708}
