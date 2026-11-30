@@ -7,6 +7,7 @@
 **Snapline stops a price-manipulation drain from running on.** When a swap moves a watched pool too far, Snapline pauses the lending market or vault that prices from it, with no off-chain bot or hot key to keep alive. Reactive Network, Track 1 ("Every Second Counts").
 
 - **Lending bad debt, live worst case (3 runs):** a spot-priced vault capped at 50,000 slUSD of borrows per block; one manipulation swap, then a max borrow every block. Without Snapline: **137,162 slUSD bad debt per run**. With Snapline: **0** in every run, paused 2 blocks after the swap; by design at most 150,000 can leave in that window, under the 200,000 collateral value. A same-transaction (atomic, flash-style) attack still gets one block's room: no after-the-fact reaction can stop it. [Details](#lending-market-drain-the-headline-result).
+- **Official Uniswap pool (3 runs):** same attack on a pair from the official Uniswap V2 factory, swap via Router02: control **137,162** bad debt per run, Snapline **0**, paused 2-3 blocks after the swap. [REAL-POOL.md](deployments/REAL-POOL.md).
 - **Concurrent race with a keeper bot (23 runs):** a drainer takes 10 of 100 svUSD per round from three vaults at once. Median loss: unprotected **100**, Snapline **20**, keeper checking every block **30**. With the keeper process down (3 runs) its vault lost **100**; Snapline still lost 20.
 - **Honest about the keeper:** a per-block keeper is a near-tie on speed (Snapline better in 12 runs, worse in 7, 4 ties). The edge: no 24/7 server, no hot key with pause rights, no single operator, an on-chain record of every decision.
 - **Speed:** swap to pause median **2 s**, p95 3 s (chain clock), 22 of 22 live loops on the seeded v2 deployment.
@@ -39,7 +40,7 @@ A lending vault ([`src/LendingVault.sol`](src/LendingVault.sol)) lends up to 75%
 | control (cap, no Snapline) | 337,162 in each run | **137,162** in each run | none |
 | protected (cap + Snapline) | 100,000 in each run (bound 150,000) | **0** in each run | 2 blocks after the swap, e.g. [run 1](https://sepolia.uniscan.xyz/tx/0x89557c2a2938fc22ccd8007e8ccb8d092ac3cdb9b892f8a5bbceb468df00a2ab) |
 
-The cap alone only slows the drain (8 blocks); the pause ends it. Window: 2 blocks (~2 s), so the bound is 3 blocks of cap. A same-transaction or same-block attack gets one block's room (50,000) and no reaction can stop it. Earlier paced runs, uncapped vault: 130,000 bad debt unprotected, 0 protected. Mock pool. Every tx, options weighed, limits: [deployments/LENDING-DEMO.md](deployments/LENDING-DEMO.md), records [lending-worstcase.json](deployments/lending-worstcase.json), [lending-demo.json](deployments/lending-demo.json).
+The cap alone only slows the drain (8 blocks); the pause ends it. Window: 2 blocks (~2 s), so the bound is 3 blocks of cap. A same-transaction or same-block attack gets one block's room (50,000) and no reaction can stop it. Earlier paced runs, uncapped vault: 130,000 bad debt unprotected, 0 protected. Mock pool here; [official V2 pool](deployments/REAL-POOL.md) above. Every tx, options weighed, limits: [deployments/LENDING-DEMO.md](deployments/LENDING-DEMO.md), records [lending-worstcase.json](deployments/lending-worstcase.json), [lending-demo.json](deployments/lending-demo.json).
 
 ## Keeper comparison (measured)
 
@@ -117,6 +118,7 @@ Sources verified on Blockscout/Sourcify. Deployer `0x6e67dCa9C4B869407588dB8F125
 | all | Unichain Sepolia | Reactive callback proxy | `0x775c9B990ADe401060B78D0e98684eEf8d2466C1` |
 | lending | Unichain Sepolia | pool / control vault / protected vault | [0x93AF…325D](https://sepolia.uniscan.xyz/address/0x93AF1d96278ef7212dEF89CBf857cEa2B4Df325D) / [0x9272…83Dd](https://sepolia.uniscan.xyz/address/0x927248BaeB524FF7e50CfCb3DdA4Bc8A65ff83Dd) / [0xc040…8eCA](https://sepolia.uniscan.xyz/address/0xc0407e1A0aF041198e69a67E33df2cbb321E8eCA) |
 | lending | Reactive Lasna | Snapline (lending instance) | [0x2700D513Dff6d1A7EDd8A9F673102aB07f65bA4F](https://lasna.reactscan.net/address/0x2700D513Dff6d1A7EDd8A9F673102aB07f65bA4F) |
+| V2 pool | Unichain Sepolia / Lasna | official V2 pair / Snapline | [0x84f2…8417](https://sepolia.uniscan.xyz/address/0x84f28C21f4C47DbB2BD4a014A8a68b722B4e8417) / [0x643D…E2A8](https://lasna.reactscan.net/address/0x643D09ebD927dD811B657B0BFDd2474316A6E2A8) |
 | v1 (history) | Lasna / Unichain Sepolia | Snapline / ProtectedVault | `0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306` / `0x4aB87A99Cb6fD46251c209a27F7Dad36E7743721` (rest in [testnet.json](deployments/testnet.json)) |
 
 Deploy txs: [testnet-v2.json](deployments/testnet-v2.json), [LENDING-DEMO.md](deployments/LENDING-DEMO.md). Read the vault:
@@ -225,7 +227,7 @@ CI runs `script/check_line_refs.py`: it fails if a cited `src/*.sol` line moved.
 - **Gas credit on Lasna.** Each run is paid from the contract's Lasna balance; in debt it stops and missed events are not replayed (v1 loop 24). Fix: fund it, call the public `coverDebt()` ([Snapline.sol#L383](src/Snapline.sol#L383)), run the debt guard.
 - **The reference at deploy.** The deploy seeds the reference from current reserves ([script/seed.py](script/seed.py)); a pool manipulated then gives a wrong seed. With no seed, the first `Sync` only sets the reference ([Snapline.sol#L218-L222](src/Snapline.sol#L218-L222)).
 - **Keeper race.** One self-run keeper; RPC outages, gas spikes and redundant hosted keepers were not tested.
-- **Test setup only.** Testnets, mock pools, vaults built for the demo (the lending vault uses spot on purpose). Not audited.
+- **Test setup only.** Testnets, test tokens, mostly mock pools, vaults built for the demo (the lending vault uses spot on purpose). Not audited.
 
 ## Licence
 

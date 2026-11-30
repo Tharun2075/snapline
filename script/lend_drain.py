@@ -21,6 +21,9 @@ after the swap, borrowMax() on both vaults every --gap seconds (default 0.3 s, s
 pays out the most it allows in the swap's own block and in every block after it. Records the outflow per block, the
 blocks from swap to pause, and checks protected outflow <= maxBorrowPerBlock * (pause block - swap block + 1).
 
+REAL_POOL=1: the same runs on a pair made by the official Uniswap V2 factory on Unichain Sepolia (REAL_ROUTER for
+the swap; see deployments/REAL-POOL.md). LEND_CHAIN=sep does the same on Ethereum Sepolia (12 s blocks).
+
 Env: SNAPLINE_ACCOUNT keystore (or PRIVATE_KEY), LEND_PAIR, LEND_CONTROL, LEND_VAULT, LEND_SNAPLINE,
      UNICHAIN_SEPOLIA_RPC, LASNA_RPC (latency.py also reads BASE_SEPOLIA_RPC).
 """
@@ -34,6 +37,19 @@ import latency as L  # same RPC and send helpers as drain.py
 
 E = os.environ
 CAP = 0
+# Real pair (REAL_POOL=1 or LEND_CHAIN=sep, deployments/REAL-POOL.md): made by the official Uniswap V2 factory.
+# The swap goes through the official Router02 and the restore is a token0 transfer + pair.sync(), since the
+# MockPair calls are not there. Sepolia has 12 s blocks, so the waits for the pause and the re-arm are longer.
+SEP = E.get("LEND_CHAIN") == "sep"
+REAL = SEP or E.get("REAL_POOL") == "1"
+CH = "sep" if SEP else "uni"
+CHAIN_NAME = {"sep": "Ethereum Sepolia (11155111)", "uni": "Unichain Sepolia (1301)"}[CH]
+ROUTER = E.get("REAL_ROUTER", "")
+WAIT = 300 if SEP else 90
+# Ethereum Sepolia prices new storage slots far higher than Unichain (a fresh approve() estimates ~129k gas), so the
+# 200k/250k limits that fit on Unichain run out of gas there. A Router02 swap needs more than a MockPair swap.
+GAS_SW, GAS_B, GAS_TX = ((1_500_000, 1_000_000, 1_500_000) if SEP else
+                         (400_000, 200_000, 400_000) if REAL else (250_000, 200_000, 400_000))
 PAIR, CTL, PROT, SNAP = E["LEND_PAIR"], E["LEND_CONTROL"], E["LEND_VAULT"], E["LEND_SNAPLINE"]
 WAD = 10**18
 UINT_MAX = 2**256 - 1
@@ -48,12 +64,12 @@ def word(a):
 
 
 def reserves():
-    r = L.rpc("uni", "eth_call", [{"to": PAIR, "data": "0x0902f1ac"}, "latest"])[2:]
+    r = L.rpc(CH, "eth_call", [{"to": PAIR, "data": "0x0902f1ac"}, "latest"])[2:]
     return int(r[0:64], 16), int(r[64:128], 16)
 
 
 def tok(i):
-    return "0x" + L.rpc("uni", "eth_call", [{"to": PAIR, "data": ("0x0dfe1681", "0xd21220a7")[i]},
+    return "0x" + L.rpc(CH, "eth_call", [{"to": PAIR, "data": ("0x0dfe1681", "0xd21220a7")[i]},
                                             "latest"])[-40:]
 
 
@@ -62,11 +78,11 @@ def lsnap_state():
 
 
 def paused(v):
-    return L.call_u("uni", v, "0x5c975abb") == 1
+    return L.call_u(CH, v, "0x5c975abb") == 1
 
 
 def debt(v, me):
-    return L.call_u("uni", v, DEBT_OF + word(me))
+    return L.call_u(CH, v, DEBT_OF + word(me))
 
 
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -92,7 +108,7 @@ def compact(borrows):
 
 def send_n(to, nonce, sig, *args, gas=200_000):
     """cast send --async with an explicit nonce and gas limit, so a tx that will revert still lands on chain."""
-    out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC["uni"], *L.signer_args(),
+    out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC[CH], *L.signer_args(),
                             "--gas-limit", str(gas), "--nonce", str(nonce), to, sig, *[str(x) for x in args]],
                            capture_output=True, text=True)
     # cast errors can echo the RPC URL (which may carry an API key): redact before it reaches logs or the json
@@ -102,7 +118,7 @@ def send_n(to, nonce, sig, *args, gas=200_000):
 
 def mk_n(to, nonce, sig, *args, gas=200_000, gas_price=None):
     """Sign offline (cast mktx) so the worst-case attacker can broadcast with no signing delay after the swap."""
-    out = L.subprocess.run(["cast", "mktx", "--rpc-url", L.RPC["uni"], *L.signer_args(), "--gas-limit", str(gas),
+    out = L.subprocess.run(["cast", "mktx", "--rpc-url", L.RPC[CH], *L.signer_args(), "--gas-limit", str(gas),
                             "--gas-price", str(gas_price), "--priority-gas-price", str(gas_price // 2),
                             "--nonce", str(nonce), to, sig, *[str(x) for x in args]], capture_output=True, text=True)
     if out.returncode:
@@ -112,7 +128,7 @@ def mk_n(to, nonce, sig, *args, gas=200_000, gas_price=None):
 
 def pub(raw):
     try:
-        return L.rpc("uni", "eth_sendRawTransaction", [raw]), ""
+        return L.rpc(CH, "eth_sendRawTransaction", [raw]), ""
     except Exception as ex:  # noqa: BLE001 - a retried send can say "already known": keep its hash anyway
         h = L.subprocess.run(["cast", "keccak", raw], capture_output=True, text=True).stdout.strip()
         return h, re.sub(r"https?://\S+", "<rpc>", str(ex))[-200:]
@@ -124,23 +140,31 @@ NONCE = {}
 def next_nonce(me):
     """The public RPC is load-balanced and can lag a block, so nonces are tracked here, never re-read mid-run."""
     if "n" not in NONCE:
-        NONCE["n"] = max(int(L.rpc("uni", "eth_getTransactionCount", [me, t]), 16) for t in ("pending", "latest"))
+        NONCE["n"] = max(int(L.rpc(CH, "eth_getTransactionCount", [me, t]), 16) for t in ("pending", "latest"))
     NONCE["n"] += 1
     return NONCE["n"] - 1
 
 
 def tx(to, sig, *args):
     """Send with a tracked nonce, wait, require status 1; returns the tx hash."""
-    h, err = send_n(to, next_nonce(ME), sig, *args, gas=400_000)
+    h, err = send_n(to, next_nonce(ME), sig, *args, gas=GAS_TX)
     if not h:
         raise RuntimeError(f"{sig} not sent: {err}")
-    rc, _ = L.wait_receipt("uni", h)
+    rc, _ = L.wait_receipt(CH, h)
     if rc["status"] != "0x1":
         raise RuntimeError(f"{sig} reverted: {h}")
     return h
 
 
-def wait_armed(timeout=180):
+def swap_call(pump, me, t0, t1):
+    """(to, sig, args) of the manipulation swap token1 -> token0: MockPair.swapExactIn, or Router02 on a real pair."""
+    if REAL:
+        return (ROUTER, "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)",
+                (pump, 0, f"[{t1},{t0}]", me, int(time.time()) + 3600))
+    return PAIR, "swapExactIn(bool,uint256,address)", ("false", pump, me)
+
+
+def wait_armed(timeout=300 if SEP else 180):
     t_end = time.time() + timeout
     while time.time() < t_end:
         if lsnap_state() == 0:
@@ -153,7 +177,7 @@ def one_run(k, a, me, t0, t1):
     run = {"run": k}
     assert lsnap_state() == 0 and not paused(PROT), "Snapline must be ARMED and the protected vault unpaused"
     for v in (CTL, PROT):  # leftovers from an aborted run
-        if debt(v, me) or L.call_u("uni", v, COLL_OF + word(me)):
+        if debt(v, me) or L.call_u(CH, v, COLL_OF + word(me)):
             tx(v, "writeOff(address)", me)
     r0, r1 = reserves()
     p0 = r1 * WAD // r0
@@ -170,19 +194,20 @@ def one_run(k, a, me, t0, t1):
         tx(t0, "approve(address,uint256)", v, a.coll)
         tx(v, "depositCollateral(uint256)", a.coll)
     tx(t1, "mint(address,uint256)", me, pump)
-    tx(t1, "approve(address,uint256)", PAIR, pump)
+    tx(t1, "approve(address,uint256)", ROUTER if REAL else PAIR, pump)
+    sw_to, sw_sig, sw_args = swap_call(pump, me, t0, t1)
 
     if a.worst:  # pre-sign the swap and every borrowMax(), so after the swap nothing waits on keystore decryption
-        gp = 3 * int(L.rpc("uni", "eth_gasPrice", []), 16) + 10**6
-        raw_sw = mk_n(PAIR, next_nonce(me), "swapExactIn(bool,uint256,address)", "false", pump, me, gas_price=gp)
-        raws = [(i, name, mk_n(v, next_nonce(me), "borrowMax()", gas_price=gp))
+        gp = 3 * int(L.rpc(CH, "eth_gasPrice", []), 16) + 10**6
+        raw_sw = mk_n(sw_to, next_nonce(me), sw_sig, *sw_args, gas=GAS_SW, gas_price=gp)
+        raws = [(i, name, mk_n(v, next_nonce(me), "borrowMax()", gas=GAS_B, gas_price=gp))
                 for i in range(a.rounds) for name, v in (("control", CTL), ("protected", PROT))]
-    uni_from, lasna_from = L.head("uni"), L.head("lasna")
+    uni_from, lasna_from = L.head(CH), L.head("lasna")
     t_swap = time.time()
     if a.worst:
         sw, err = pub(raw_sw)
     else:
-        sw, err = send_n(PAIR, next_nonce(me), "swapExactIn(bool,uint256,address)", "false", pump, me)
+        sw, err = send_n(sw_to, next_nonce(me), sw_sig, *sw_args, gas=GAS_SW)
     if not sw:
         raise RuntimeError(f"swap not sent: {err}")
     run["swap"] = {"tx": sw, "sent_wall": L.iso(t_swap)}
@@ -201,18 +226,18 @@ def one_run(k, a, me, t0, t1):
             borrows.append({"round": i + 1, "vault": name, "sent_wall": L.iso(time.time()), "tx": h, "err": err})
         time.sleep(a.gap)
 
-    rc, _ = L.wait_receipt("uni", sw)
+    rc, _ = L.wait_receipt(CH, sw)
     run["swap"].update(status=int(rc["status"], 16), block=int(rc["blockNumber"], 16),
-                       block_ts=L.block_ts("uni", rc["blockNumber"]))
+                       block_ts=L.block_ts(CH, rc["blockNumber"]))
     r0s, r1s = reserves()
     run["spot_after_swap"] = r1s * WAD // r0s
-    lg, _ = L.poll_log("uni", PROT, [L.VAULT_PAUSED], uni_from, timeout=90)
+    lg, _ = L.poll_log(CH, PROT, [L.VAULT_PAUSED], uni_from, timeout=WAIT)
     if lg:
-        prc, _ = L.wait_receipt("uni", lg["transactionHash"])
+        prc, _ = L.wait_receipt(CH, lg["transactionHash"])
         run["pause"] = {"tx": lg["transactionHash"], "status": int(prc["status"], 16),
-                        "block": int(lg["blockNumber"], 16), "block_ts": L.block_ts("uni", lg["blockNumber"]),
+                        "block": int(lg["blockNumber"], 16), "block_ts": L.block_ts(CH, lg["blockNumber"]),
                         "epoch": int(lg["topics"][2], 16)}
-    lg, _ = L.poll_log("lasna", SNAP, [L.TRIPPED], lasna_from, timeout=60)
+    lg, _ = L.poll_log("lasna", SNAP, [L.TRIPPED], lasna_from, timeout=WAIT)
     if lg:
         rrc, _ = L.wait_receipt("lasna", lg["transactionHash"])
         run["react"] = {"tx": lg["transactionHash"], "status": int(rrc["status"], 16),
@@ -222,8 +247,8 @@ def one_run(k, a, me, t0, t1):
         if not b["tx"]:
             b["status"] = "not sent"
             continue
-        rc, _ = L.wait_receipt("uni", b["tx"])
-        b.update(block=int(rc["blockNumber"], 16), block_ts=L.block_ts("uni", rc["blockNumber"]))
+        rc, _ = L.wait_receipt(CH, b["tx"])
+        b.update(block=int(rc["blockNumber"], 16), block_ts=L.block_ts(CH, rc["blockNumber"]))
         if rc["status"] == "0x1":
             b["status"] = "ok"
             b["amount"] = outflow(rc, CTL if b["vault"] == "control" else PROT)
@@ -256,9 +281,13 @@ def one_run(k, a, me, t0, t1):
     reset = {"writeoff_control": tx(CTL, "writeOff(address)", me), "writeoff_protected": tx(PROT, "writeOff(address)", me)}
     r0n, r1n = reserves()
     a0 = r1n * WAD // p0 - r0n
-    tx(t0, "mint(address,uint256)", me, a0)
-    tx(t0, "approve(address,uint256)", PAIR, a0)
-    reset["restore_price"] = tx(PAIR, "addLiquidity(uint256,uint256)", a0, 0)
+    if REAL:  # V2: donate token0 to the pair, then sync() books it into the reserves (and emits Sync)
+        tx(t0, "mint(address,uint256)", PAIR, a0)
+        reset["restore_price"] = tx(PAIR, "sync()")
+    else:
+        tx(t0, "mint(address,uint256)", me, a0)
+        tx(t0, "approve(address,uint256)", PAIR, a0)
+        reset["restore_price"] = tx(PAIR, "addLiquidity(uint256,uint256)", a0, 0)
     for _ in range(15):  # the load-balanced RPC can serve the pre-restore block for a moment
         r0n2, r1n2 = reserves()
         if r0n2 != r0n:
@@ -266,7 +295,7 @@ def one_run(k, a, me, t0, t1):
         time.sleep(2)
     r0n, r1n = r0n2, r1n2
     reset["price_after_restore"] = r1n * WAD // r0n
-    time.sleep(8)  # let Snapline see the restoring Sync before the unpause rebaselines it
+    time.sleep(36 if SEP else 8)  # let Snapline see the restoring Sync before the unpause rebaselines it
     if paused(PROT):
         reset["unpause"] = tx(PROT, "unpause()")
     reset["armed_again"] = wait_armed()
@@ -291,15 +320,15 @@ def main():
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     global CAP
     if a.worst:
-        CAP = L.call_u("uni", PROT, "0x" + L.subprocess.run(["cast", "sig", "maxBorrowPerBlock()"],
+        CAP = L.call_u(CH, PROT, "0x" + L.subprocess.run(["cast", "sig", "maxBorrowPerBlock()"],
                                                              capture_output=True, text=True).stdout.strip()[2:])
-        assert CAP == L.call_u("uni", CTL, "0x" + L.subprocess.run(
+        assert CAP == L.call_u(CH, CTL, "0x" + L.subprocess.run(
             ["cast", "sig", "maxBorrowPerBlock()"], capture_output=True, text=True).stdout.strip()[2:])
     global ME
     me = ME = L.subprocess.run(["cast", "wallet", "address", *L.signer_args()],
                                capture_output=True, text=True).stdout.strip()
     t0, t1 = tok(0), tok(1)
-    rec = {"chain": "Unichain Sepolia (1301)", "snapline_chain": "Reactive Lasna", "attacker": me, "pair": PAIR,
+    rec = {"chain": CHAIN_NAME, "snapline_chain": "Reactive Lasna", "attacker": me, "pair": PAIR,
            "token0": t0, "token1": t1, "control_vault": CTL, "protected_vault": PROT, "snapline": SNAP,
            "ltv_bps": 7500, "runs": []}
     if a.worst:

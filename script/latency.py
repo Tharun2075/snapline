@@ -31,7 +31,8 @@ TIMEOUT = 120  # seconds per wait before the loop is counted as failed
 
 E = os.environ
 PAIR, SNAP, VAULT = E["PAIR_ADDRESS"], E["SNAPLINE_ADDRESS"], E["VAULT_ADDRESS"]
-RPC = {"base": E["BASE_SEPOLIA_RPC"], "lasna": E["LASNA_RPC"], "uni": E["UNICHAIN_SEPOLIA_RPC"]}
+RPC = {"base": E["BASE_SEPOLIA_RPC"], "lasna": E["LASNA_RPC"], "uni": E["UNICHAIN_SEPOLIA_RPC"],
+       "sep": E.get("SEPOLIA_RPC", "https://ethereum-sepolia-rpc.publicnode.com")}
 _id = 0
 
 
