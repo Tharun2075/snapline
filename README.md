@@ -1,5 +1,7 @@
 # Snapline
 
+[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 41 offline tests, docs link check)
+
 **Demo video (2:36):** https://youtu.be/iBYbAQhViaQ
 
 **Snapline cuts price-manipulation drains short.** It is for lending and vault protocols whose collateral price comes from a pool: when a swap moves that pool too far, Snapline pauses the vault on another chain a median **2 s** later (chain clock, 23 live loops), with no off-chain bot or hot key to keep alive.
