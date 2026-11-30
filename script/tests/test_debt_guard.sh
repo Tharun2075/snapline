@@ -7,8 +7,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 GUARD="${GUARD:-$here/../debt_guard.sh}"
 LATENCY="${LATENCY:-$here/../latency.sh}"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/script"; cp "$GUARD" "$tmp/script/debt_guard.sh"; chmod +x "$tmp/script/debt_guard.sh"
+mkdir -p "$tmp/script"; cp "$GUARD" "$tmp/script/debt_guard.sh"; cp "$here/../signer.sh" "$tmp/script/"; chmod +x "$tmp/script/debt_guard.sh"
 printf 'SNAPLINE_ADDRESS=0x1111111111111111111111111111111111111111\nLASNA_RPC=http://127.0.0.1:9\nPRIVATE_KEY=0xfake\n' > "$tmp/.env"
+unset SNAPLINE_ACCOUNT ETH_KEYSTORE_ACCOUNT  # offline: the PRIVATE_KEY fallback path, fake key
 cast() {
   case "$1" in
     call) echo "$FAKE_DEBT [fake]" ;;

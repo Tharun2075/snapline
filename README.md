@@ -216,7 +216,7 @@ Snapline can only pause. It has no way to unpause.
 - **Gas credit on Lasna.** A reactive contract pays for each run from its balance on Lasna; once its debt passes its balance, the network stops running it and missed events are not replayed. 1 REACT lasted about 50 reactive txs here, and loop 24's feedback was lost that way. Fix: fund it and call the public `coverDebt()` ([Snapline.sol#L374](src/Snapline.sol#L374)), and watch `debt(address)` on the system contract `0x8888...8888`.
 - **Protection starts at the second Sync.** Snapline has no reference price at deploy: a reactive contract cannot read the origin chain, so the first `Sync` it sees after deployment becomes the reference ([Snapline.sol#L209-L213](src/Snapline.sol#L209-L213)) and cannot trip, however far it moved the price. Every later `Sync` is checked. Live loop 1 shows this: its swap set the `Baseline` instead of pausing ([deployments/LATENCY.md](deployments/LATENCY.md)). Seeding the reference at deploy would need a new constructor argument and a redeploy, so the deployed contract keeps this behaviour; after deploying, make one small swap (or wait for one ordinary trade) so the reference is set before you rely on it.
 - **Test setup only.** This is a testnet deployment with a mock pool and a simple deposit vault. It has not been audited.
-- **Keys on the command line.** The Makefile and scripts pass testnet keys to `forge`/`cast` with `--private-key`, as the Foundry examples do, so the key is visible to other users of the same machine while a command runs. The keeper keeps its state in a private `.keeper/` folder (mode 700), not in `/tmp`. For anything real, use an encrypted keystore (`cast wallet import`, then `--account`) instead.
+- **Keys.** By default every script signs with an encrypted Foundry keystore (`--account snapline-deployer`; the keeper has its own, `snapline-keeper`), so no key appears on the command line or in `ps`; tx [0x82d0a7b5…](https://lasna.reactscan.net/tx/0x82d0a7b5f6338ee81a24f4f98e8efe2713834df7c15b7df92cd9a41ca3972d17) was sent this way. One helper builds the signer flags for all scripts ([signer.sh](script/signer.sh), [signer.py](script/signer.py)). If no keystore is set, they fall back to `PRIVATE_KEY` with `--private-key` and print a warning; on a shared machine that key is visible to other users while a command runs, so use the fallback only for CI or quick tests.
 
 ## Why it matters
 
@@ -231,10 +231,12 @@ Snapline can only pause. It has no way to unpause.
 
 ## Run it yourself
 
-You need Foundry and Python 3. Copy `.env.example` to `.env` and fill it in. Use a testnet key only: every script reads it as `PRIVATE_KEY` from `.env` and passes it only to `cast`/`forge`.
+You need Foundry and Python 3. Copy `.env.example` to `.env` and fill it in. Use a testnet key only. Put it in an encrypted keystore once: `cast wallet import snapline-deployer --interactive` (it asks for the key and a password), then set `SNAPLINE_ACCOUNT=snapline-deployer` in `.env`. Commands then ask for the password, or read it from `SNAPLINE_PASSWORD_FILE` (mode 600). For the keeper daemon, which cannot prompt, import its key as `snapline-keeper` and set `KEEPER_ACCOUNT` and `KEEPER_PASSWORD_FILE`; [keystore_import.py](script/keystore_import.py) imports both without putting the key on argv.
 
 `.env` variables (defaults in [.env.example](.env.example)):
-- `PRIVATE_KEY`: testnet deployer key, funded on all three chains.
+- `SNAPLINE_ACCOUNT`: keystore name of the testnet deployer, funded on all three chains (`ETH_KEYSTORE_ACCOUNT` also works); `SNAPLINE_PASSWORD_FILE` optional.
+- `KEEPER_ACCOUNT`, `KEEPER_PASSWORD_FILE`: the keeper's keystore, for `script/keeper-run.sh`.
+- `PRIVATE_KEY`: fallback only, when no keystore is set (CI, quick tests); scripts warn when they use it.
 - `BASE_SEPOLIA_RPC`, `UNICHAIN_SEPOLIA_RPC`, `LASNA_RPC`: RPC URLs.
 - `ORIGIN_CHAIN_ID` (84532), `DEST_CHAIN_ID` (1301).
 - `PAIR_ADDRESS`, `SNAPLINE_ADDRESS`, `VAULT_ADDRESS`: printed by the deploy targets, in that order.

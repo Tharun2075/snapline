@@ -9,16 +9,18 @@ import {TestToken} from "../src/TestToken.sol";
 /// @title DeployOrigin
 /// @notice Origin chain (Base Sepolia, 84532): two test tokens, the MockPair, and seed liquidity.
 ///         Writes the addresses to deployments/base-sepolia.json.
-/// @dev Env: PRIVATE_KEY (required), SEED0 / SEED1 (optional, wei; default 1000e18 / 2_000_000e18).
+/// @dev Signer: keystore via script/signed.sh (--account), or PRIVATE_KEY as fallback.
+///      Env: SEED0 / SEED1 (optional, wei; default 1000e18 / 2_000_000e18).
 contract DeployOrigin is Script {
     /// @notice Runs the deployment.
     function run() external returns (MockPair pair) {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envOr("PRIVATE_KEY", uint256(0)); // 0 = keystore signer from script/signed.sh (--account)
         uint256 seed0 = vm.envOr("SEED0", uint256(1000e18));
         uint256 seed1 = vm.envOr("SEED1", uint256(2_000_000e18));
-        address me = vm.addr(pk);
+        address me = pk != 0 ? vm.addr(pk) : msg.sender;
 
-        vm.startBroadcast(pk);
+        if (pk != 0) vm.startBroadcast(pk);
+        else vm.startBroadcast();
         TestToken t0 = new TestToken("Snapline Test ETH", "snETH");
         TestToken t1 = new TestToken("Snapline Test USD", "snUSD");
         pair = new MockPair(IERC20(address(t0)), IERC20(address(t1)));

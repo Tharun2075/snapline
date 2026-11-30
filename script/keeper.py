@@ -15,7 +15,8 @@ Poll modes: --poll block (default) = check on every new Base block, head polled 
 The pause tx is signed with a cached nonce and gas price (cast mktx) and pushed with eth_sendRawTransaction,
 so the send path is as short as a well-built bot's.
 
-Env: KEEPER_KEY (never printed), PAIR_ADDRESS, KEEPER_VAULT_ADDRESS, BASE_SEPOLIA_RPC, UNICHAIN_SEPOLIA_RPC,
+Env: KEEPER_ACCOUNT keystore (+ KEEPER_PASSWORD_FILE) or KEEPER_KEY fallback (never printed),
+     PAIR_ADDRESS, KEEPER_VAULT_ADDRESS, BASE_SEPOLIA_RPC, UNICHAIN_SEPOLIA_RPC,
      PRICE_DEVIATION_BPS (500), DEPTH_DROP_BPS (3000), REFRESH_INTERVAL (300).
 Writes one JSON line per event to --log and the current state to --state (read by keeper_bench.py).
 """
@@ -26,6 +27,8 @@ import os
 import subprocess
 import time
 import urllib.request
+
+from signer import KEEPER, signer_args
 
 E = os.environ
 RPC = {"base": E["BASE_SEPOLIA_RPC"], "uni": E["UNICHAIN_SEPOLIA_RPC"]}
@@ -74,7 +77,7 @@ class Sender:
     """Signs keeperPause locally with cached nonce/gas and pushes the raw tx."""
 
     def __init__(self):
-        self.addr = subprocess.run([CAST, "wallet", "address", "--private-key", E["KEEPER_KEY"]],
+        self.addr = subprocess.run([CAST, "wallet", "address", *signer_args(KEEPER)],
                                    capture_output=True, text=True, check=True).stdout.strip()
         self.refresh()
 
@@ -86,7 +89,7 @@ class Sender:
     def pause(self, price, reason):
         if time.time() - self.at > 60:
             self.refresh()
-        raw = subprocess.run([CAST, "mktx", "--private-key", E["KEEPER_KEY"], "--chain", "1301",
+        raw = subprocess.run([CAST, "mktx", *signer_args(KEEPER), "--chain", "1301",
                               "--nonce", str(self.nonce), "--gas-limit", "120000",
                               "--gas-price", str(self.gas_price), "--priority-gas-price", str(self.gas_price // 2),
                               VAULT, "keeperPause(uint256,uint8)", str(price), str(reason)],

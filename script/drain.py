@@ -10,7 +10,7 @@ Sequence (one attacker account, which deposited DEPOSIT into each vault beforeha
   vault, each with a fixed gas limit so a reverted withdrawal still lands on chain with a tx hash.
 Writes a JSON record of every tx with its status, block and timestamp.
 
-Env: PRIVATE_KEY, PAIR_ADDRESS, VAULT_ADDRESS, CONTROL_VAULT_ADDRESS, BASE_SEPOLIA_RPC, UNICHAIN_SEPOLIA_RPC.
+Env: SNAPLINE_ACCOUNT keystore (or PRIVATE_KEY as fallback), PAIR_ADDRESS, VAULT_ADDRESS, CONTROL_VAULT_ADDRESS, BASE_SEPOLIA_RPC, UNICHAIN_SEPOLIA_RPC.
 """
 import argparse
 import json
@@ -29,7 +29,7 @@ def main():
     ap.add_argument("--out", default="deployments/drain-demo.json")
     a = ap.parse_args()
     ctl, prot = E["CONTROL_VAULT_ADDRESS"], E["VAULT_ADDRESS"]
-    me = L.subprocess.run(["cast", "wallet", "address", "--private-key", E["PRIVATE_KEY"]],
+    me = L.subprocess.run(["cast", "wallet", "address", *L.signer_args()],
                           capture_output=True, text=True).stdout.strip()
     bal_sel = "0x70a08231" + me[2:].lower().rjust(64, "0")  # balanceOf(me) on each vault
     rec = {"attacker": me, "control_vault": ctl, "protected_vault": prot, "step_wei": a.step,
@@ -49,8 +49,8 @@ def main():
     nonce = max(int(L.rpc("uni", "eth_getTransactionCount", [me, tag]), 16) for tag in ("pending", "latest", "pending"))
     for k in range(a.steps):
         for name, v in (("control", ctl), ("protected", prot)):
-            out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC["uni"], "--private-key",
-                                    E["PRIVATE_KEY"], "--gas-limit", "150000", "--nonce", str(nonce), v,
+            out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC["uni"], *L.signer_args(),
+                                    "--gas-limit", "150000", "--nonce", str(nonce), v,
                                     "withdraw(uint256)", str(a.step)], capture_output=True, text=True)
             nonce += 1
             txh = out.stdout.strip().split()[-1] if out.returncode == 0 else ""

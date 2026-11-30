@@ -9,7 +9,7 @@ Per loop:
      then wait for Snapline to report PAUSED (VaultPauseSeen) before the next loop
 Records chain block timestamps and local wall-clock time when each receipt/log was first seen.
 
-Env: PRIVATE_KEY (sends only, via cast; never printed), PAIR_ADDRESS, SNAPLINE_ADDRESS, VAULT_ADDRESS,
+Env: SNAPLINE_ACCOUNT keystore, or PRIVATE_KEY as fallback (sends only, via cast; never printed), PAIR_ADDRESS, SNAPLINE_ADDRESS, VAULT_ADDRESS,
      BASE_SEPOLIA_RPC, LASNA_RPC, UNICHAIN_SEPOLIA_RPC. Args: --loops N (default 20), --out CSV path.
 """
 import argparse
@@ -20,6 +20,8 @@ import subprocess
 import sys
 import time
 import urllib.request
+
+from signer import signer_args
 
 TRIPPED = "0xc1ba3562edd5162e552653c87bb6100739a70282c35f972745e1687e5fa88907"
 VAULT_PAUSED = "0x72d59f370233fb9b9615c3200e340b7acabce0264cc2fd5b8b6dc09f8908942e"
@@ -77,7 +79,7 @@ def head(chain):
 
 def send(chain, to, sig, *args):
     """cast send --async: returns the tx hash at once so wall-clock starts at submission."""
-    cmd = ["cast", "send", "--async", "--rpc-url", RPC[chain], "--private-key", E["PRIVATE_KEY"], to, sig,
+    cmd = ["cast", "send", "--async", "--rpc-url", RPC[chain], *signer_args(), to, sig,
            *[str(a) for a in args]]
     out = subprocess.run(cmd, capture_output=True, text=True)
     if out.returncode != 0:
@@ -127,7 +129,7 @@ def main():
     ap.add_argument("--start-dir", type=int, default=1, help="1: first swap sells token1 (price up)")
     a = ap.parse_args()
 
-    me = subprocess.run(["cast", "wallet", "address", "--private-key", E["PRIVATE_KEY"]], capture_output=True,
+    me = subprocess.run(["cast", "wallet", "address", *signer_args()], capture_output=True,
                         text=True).stdout.strip()
     t0 = "0x" + rpc("base", "eth_call", [{"to": PAIR, "data": "0x0dfe1681"}, "latest"])[-40:]  # token0()
     t1 = "0x" + rpc("base", "eth_call", [{"to": PAIR, "data": "0xd21220a7"}, "latest"])[-40:]  # token1()

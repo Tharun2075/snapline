@@ -12,7 +12,7 @@ race:    per run one tripping swap, and from the same instant t=0 the attacker w
 
 Before every loop/run: Lasna check of Snapline's debt and balance (coverDebt() when debt > 0, top-up when the
 balance is low); the tx hashes go to --events.
-Env: PRIVATE_KEY (never printed), .env addresses, KEEPER_VAULT_ADDRESS. The keeper daemon (script/keeper-run.sh)
+Env: SNAPLINE_ACCOUNT keystore or PRIVATE_KEY fallback (never printed), .env addresses, KEEPER_VAULT_ADDRESS. The keeper daemon (script/keeper-run.sh)
 must be running; its state file tells us its mode and when it is armed.
 """
 import argparse
@@ -47,7 +47,7 @@ def log(**kw):
 
 
 def me():
-    return subprocess.run([CAST, "wallet", "address", "--private-key", E["PRIVATE_KEY"]], capture_output=True,
+    return subprocess.run([CAST, "wallet", "address", *L.signer_args()], capture_output=True,
                           text=True, check=True).stdout.strip()
 
 
@@ -65,8 +65,8 @@ def lasna_check(tag):
     bal = int(L.rpc("lasna", "eth_getBalance", [L.SNAP, "latest"]), 16)
     rec = {"ev": "lasna_check", "tag": tag, "debt_wei": debt, "balance_wei": bal}
     if bal < MIN_LASNA_BAL or bal < debt:
-        out = subprocess.run([CAST, "send", "--async", "--rpc-url", L.RPC["lasna"], "--private-key",
-                              E["PRIVATE_KEY"], "--value", TOPUP, L.SNAP], capture_output=True, text=True)
+        out = subprocess.run([CAST, "send", "--async", "--rpc-url", L.RPC["lasna"], *L.signer_args(),
+                              "--value", TOPUP, L.SNAP], capture_output=True, text=True)
         rec["topup_tx"] = out.stdout.strip().split()[-1] if out.returncode == 0 else "failed"
         if out.returncode == 0:
             L.wait_receipt("lasna", rec["topup_tx"])
@@ -239,7 +239,7 @@ def run_race(a, who):
         for k in range(a.rounds):
             rot = order[k % 3:] + order[:k % 3]
             for v in rot:
-                raw = subprocess.run([CAST, "mktx", "--private-key", E["PRIVATE_KEY"], "--chain", "1301", "--nonce",
+                raw = subprocess.run([CAST, "mktx", *L.signer_args(), "--chain", "1301", "--nonce",
                                       str(nonce), "--gas-limit", "150000", "--gas-price", str(gp),
                                       "--priority-gas-price", str(gp // 2), v, "withdraw(uint256)", str(a.step)],
                                      capture_output=True, text=True, check=True).stdout.strip()

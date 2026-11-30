@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Debt guard: reads Snapline's gas debt on Lasna and calls the public coverDebt() when it is non-zero.
 # A reactive contract whose debt passes its balance stops running and missed events are not replayed
-# (loop 24 in deployments/LATENCY.md). Needs SNAPLINE_ADDRESS, LASNA_RPC and, only to send, PRIVATE_KEY (.env).
+# (loop 24 in deployments/LATENCY.md). Needs SNAPLINE_ADDRESS, LASNA_RPC and, only to send,
+# a signer (.env): SNAPLINE_ACCOUNT keystore, or PRIVATE_KEY as fallback (script/signer.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.foundry/bin:$PATH"
@@ -22,7 +23,7 @@ if ! [[ "$bal" =~ ^[0-9]+$ && "$debt" =~ ^[0-9]+$ && "$floor" =~ ^[0-9]+$ ]] \
   exit 1
 fi
 if [ "$debt" != "0" ]; then
-  : "${PRIVATE_KEY:?set PRIVATE_KEY in .env to call coverDebt()}"
-  cast send "$SNAPLINE_ADDRESS" "coverDebt()" --rpc-url "$LASNA_RPC" --private-key "$PRIVATE_KEY" >/dev/null
+  . ./script/signer.sh; snapline_signer
+  cast send "${SIGNER[@]}" "$SNAPLINE_ADDRESS" "coverDebt()" --rpc-url "$LASNA_RPC" >/dev/null
   echo "coverDebt() sent; debt now $(cast call "$SYSTEM" "debt(address)(uint256)" "$SNAPLINE_ADDRESS" --rpc-url "$LASNA_RPC" | awk '{print $1}') wei"
 fi

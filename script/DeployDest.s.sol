@@ -11,7 +11,8 @@ import {TestToken} from "../src/TestToken.sol";
 /// @notice Destination chain (Unichain Sepolia, 1301): the vault's asset token and the ProtectedVault,
 ///         bound to the Unichain callback proxy and to the Snapline reactive contract. Writes
 ///         deployments/unichain-sepolia.json.
-/// @dev Env: PRIVATE_KEY, SNAPLINE_ADDRESS (required; deploy the reactive contract first),
+/// @dev Signer: keystore via script/signed.sh (--account), or PRIVATE_KEY as fallback.
+///      Env: SNAPLINE_ADDRESS (required; deploy the reactive contract first),
 ///      CALLBACK_PROXY (default Unichain Sepolia proxy), WATCH_ID (default 1),
 ///      DEST_FUNDING (wei sent to the vault for callback fees, default 0.01 ether).
 contract DeployDest is Script {
@@ -20,13 +21,14 @@ contract DeployDest is Script {
 
     /// @notice Runs the deployment.
     function run() external returns (ProtectedVault vault) {
-        uint256 pk = vm.envUint("PRIVATE_KEY");
+        uint256 pk = vm.envOr("PRIVATE_KEY", uint256(0)); // 0 = keystore signer from script/signed.sh (--account)
         address snapline = vm.envAddress("SNAPLINE_ADDRESS");
         address proxy = vm.envOr("CALLBACK_PROXY", UNICHAIN_SEPOLIA_PROXY);
         uint256 watchId = vm.envOr("WATCH_ID", uint256(1));
         uint256 funding = vm.envOr("DEST_FUNDING", uint256(0.01 ether));
 
-        vm.startBroadcast(pk);
+        if (pk != 0) vm.startBroadcast(pk);
+        else vm.startBroadcast();
         TestToken asset = new TestToken("Snapline Vault USD", "svUSD");
         vault = new ProtectedVault{value: funding}(
             IPayable(payable(proxy)), snapline, IERC20(address(asset)), watchId
