@@ -7,7 +7,9 @@ reactive execution of each Snapline instance and writes, per instance: total, su
 callbacks emitted, the Lasna debt at read time, and every execution (tx hash, block, timestamp, status,
 callback_count). The README cites this file instead of a hand reading of the explorer.
 
-Stdlib only. Usage: python3 script/reactscan_export.py [--out deployments/reactscan-export.json]
+Stdlib only. Usage: python3 script/reactscan_export.py [--out deployments/reactscan-export.json] [--full FILE]
+--out keeps the counts plus every execution that sent a callback (small enough for the repo);
+--full also writes every execution (published as a release asset, data-2026-11-30).
 Instances come from deployments/testnet.json (v1) and deployments/testnet-v2.json (v2), if present.
 """
 import argparse
@@ -79,18 +81,29 @@ def instance(name, contract):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="deployments/reactscan-export.json")
+    ap.add_argument("--full")
     a = ap.parse_args()
     out = {"source": API, "read_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "instances": []}
-    for name, path in (("v1", "deployments/testnet.json"), ("v2", "deployments/testnet-v2.json")):
+    for name, path in (("v1", "deployments/testnet.json"), ("v2", "deployments/testnet-v2.json"),
+                       ("lending-demo", "deployments/lending-demo.json")):
         if not os.path.exists(path):
             continue
-        addr = json.load(open(path))["reactiveLasna"]["snapline"]["address"]
+        d = json.load(open(path))
+        addr = d["snapline"] if name == "lending-demo" else d["reactiveLasna"]["snapline"]["address"]
         inst = instance(name, addr)
         out["instances"].append(inst)
         print(f"{name} {addr}: {inst['total']} react() runs, {inst['success']} success, "
               f"{inst['failed']} failed, {inst['callbacks']} callbacks, debt {inst['debt_wei']} wei")
+    if a.full:
+        with open(a.full, "w") as f:
+            json.dump(out, f, indent=2)
+            f.write("\n")
+        print(f"wrote {a.full}")
+    for i in out["instances"]:
+        i["executions_with_callbacks"] = [r for r in i.pop("executions") if r["callback_count"]]
+    out["full_list"] = "https://github.com/Tharun2075/snapline/releases/tag/data-2026-11-30 (reactscan-export-full.json)"
     with open(a.out, "w") as f:
-        json.dump(out, f, indent=2)
+        json.dump(out, f, indent=1)
         f.write("\n")
     print(f"wrote {a.out}")
     return 0 if all(i["exported"] == i["total"] for i in out["instances"]) else 1

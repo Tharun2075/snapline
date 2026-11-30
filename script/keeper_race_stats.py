@@ -1,22 +1,73 @@
 #!/usr/bin/env python3
-"""Summary of deployments/keeper-race.json: loss per vault (svUSD) from ok_withdrawals x step.
+"""Summary of deployments/keeper-race.csv: loss per vault (svUSD) from ok_withdrawals x step.
 
   python3 script/keeper_race_stats.py                 # print tables
   python3 script/keeper_race_stats.py --merge a.json b.json --batch r6 [--scenario keeper-down]
+  python3 script/keeper_race_stats.py --compact keeper-race.json   # raw json -> fixed json + compact csv
+
+The csv has one row per run. The full raw json (every withdrawal tx) is the release asset
+https://github.com/Tharun2075/snapline/releases/tag/data-2026-11-30 (keeper-race.json).
 
 Interval: 95% percentile bootstrap of the mean (10 000 resamples, seed 1), stdlib only.
 Loss uses ok_withdrawals, not the raw `lost` field (a stale before-balance read can make it wrong).
 """
 import argparse
+import csv
 import json
 import random
 
-PATH = "deployments/keeper-race.json"
+PATH = "deployments/keeper-race.csv"
 VAULTS = ("snapline", "keeper", "control")
+COLS = ["batch", "scenario", "run", "keeper_mode", "direction", "deposit_svusd", "step_svusd", "rounds",
+        "ok_control", "ok_snapline", "ok_keeper", "lost_control", "lost_snapline", "lost_keeper",
+        "swap_tx", "snap_pause_block", "snap_pause_tx", "keeper_pause_block", "keeper_pause_tx", "note"]
+LOST_NOTE = ("lost = ok_withdrawals x step. The raw before/after balance diff is kept as lost_raw_balance_diff;"
+             " it is wrong when the before-balance read was stale (e.g. keeper -70 in r4 run 1).")
 
 
 def loss(r, v):
     return r["ok_withdrawals"][v] * r["step"] // 10**18
+
+
+def to_row(r):
+    row = {"batch": r.get("batch", "r4"), "scenario": r.get("scenario", "race"), "run": r["run"],
+           "keeper_mode": r["keeper_mode"], "direction": r["direction"], "deposit_svusd": r["deposit"] // 10**18,
+           "step_svusd": r["step"] // 10**18, "rounds": r["rounds"], "note": r.get("note", "")}
+    for v in VAULTS:
+        row[f"ok_{v}"] = r["ok_withdrawals"][v]
+        row[f"lost_{v}"] = loss(r, v)
+    for k in ("swap_tx", "snap_pause_block", "snap_pause_tx", "keeper_pause_block", "keeper_pause_tx"):
+        row[k] = r.get(k) or ""
+    return row
+
+
+def from_row(row):
+    r = {k: row[k] for k in ("batch", "scenario", "keeper_mode", "direction", "swap_tx", "snap_pause_tx",
+                             "keeper_pause_tx", "note")}
+    r["run"], r["rounds"] = int(row["run"]), int(row["rounds"])
+    r["step"] = int(row["step_svusd"]) * 10**18
+    r["ok_withdrawals"] = {v: int(row[f"ok_{v}"]) for v in VAULTS}
+    for k in ("snap_pause_block", "keeper_pause_block"):
+        r[k] = int(row[k]) if row[k] else None
+    return r
+
+
+def compact(raw):
+    rows = json.load(open(raw))
+    for r in rows:
+        r.setdefault("batch", "r4")
+        r.setdefault("scenario", "race")
+        if "lost_raw_balance_diff" not in r:
+            r["lost_raw_balance_diff"] = r["lost"]
+        r["lost"] = {v: r["ok_withdrawals"][v] * r["step"] for v in VAULTS}
+        r["lost_note"] = LOST_NOTE
+        r.pop("lost_raw_note", None)
+        r.pop("lost_from_ok_withdrawals", None)
+    json.dump(rows, open(raw, "w"), indent=1)
+    with open(PATH, "w", newline="") as f:
+        w = csv.DictWriter(f, COLS)
+        w.writeheader()
+        w.writerows(to_row(r) for r in rows)
 
 
 def boot(xs, n=10_000, seed=1):
@@ -50,17 +101,20 @@ def main():
     ap.add_argument("--merge", nargs="*", default=[])
     ap.add_argument("--batch")
     ap.add_argument("--scenario", default="race")
+    ap.add_argument("--compact", metavar="RAW_JSON")
     a = ap.parse_args()
-    rows = json.load(open(PATH))
-    for r in rows:
-        r.setdefault("batch", "r4")
-        r.setdefault("scenario", "race")
-    for f in a.merge:
-        for r in json.load(open(f)):
-            r["batch"], r["scenario"] = a.batch, a.scenario
-            rows.append(r)
+    if a.compact:
+        compact(a.compact)
+    rows = [from_row(x) for x in csv.DictReader(open(PATH))]
     if a.merge:
-        json.dump(rows, open(PATH, "w"), indent=1)
+        new = []
+        for f in a.merge:
+            for r in json.load(open(f)):
+                r["batch"], r["scenario"] = a.batch, a.scenario
+                new.append(to_row(r))
+        with open(PATH, "a", newline="") as fh:
+            csv.DictWriter(fh, COLS).writerows(new)
+        rows += [from_row(x) for x in new]
     table([r for r in rows if r["scenario"] == "race"], "Race, keeper running (all batches)")
     down = [r for r in rows if r["scenario"] == "keeper-down"]
     if down:

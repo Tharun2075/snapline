@@ -4,7 +4,7 @@
 # file (KEEPER_PASSWORD_FILE or SNAPLINE_PASSWORD_FILE), because a daemon cannot prompt.
 # Fallback (warns): the keeper key is derived from PRIVATE_KEY and never stored, printed or put on argv:
 #   keeper key = keccak256(deployerKey || utf8("snapline-keeper-v1"))  -> 0xb6B46b5531629e7F9A81a5De41b00B3cb6E40ba7
-# Usage: script/keeper-run.sh [block|<seconds>] [keeper.py flags, e.g. --log x.jsonl]   (log: deployments/keeper-log.jsonl, stdout: .keeper/keeper.out)
+# Usage: script/keeper-run.sh [block|<seconds>] [keeper.py flags, e.g. --log x.jsonl]   (log: deployments/keeper-log.jsonl, not tracked; the bench log is a release asset, stdout: .keeper/keeper.out)
 cd "${0:A:h}/.."
 MODE=${1:-block}
 export PATH=$HOME/.foundry/bin:$PATH

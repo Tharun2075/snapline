@@ -12,7 +12,7 @@ on the same testnet setup, and says plainly where it is as good.
   Modes: `block` = checks every new Base block (head polled every 250 ms, the best case for a self-run bot); `12` = checks every 12 s.
 - Driver: script/keeper_bench.py (`latency`, `race`); start script: script/keeper-run.sh (signs with the keeper's own encrypted Foundry keystore, `KEEPER_ACCOUNT`, first; falls back to a key derived from PRIVATE_KEY only with a warning).
 - chain s = pause block timestamp - swap block timestamp (1 s resolution, Base and Unichain clocks). wall s = local clock from swap send to pause receipt.
-- Raw data: deployments/keeper-latency.csv, deployments/keeper-race.json, deployments/keeper-bench-events.jsonl (every reset unpause/deposit tx hash).
+- Raw data: deployments/keeper-latency.csv, [keeper-race.csv](keeper-race.csv) (compact, per run), release assets [keeper-race.json](https://github.com/Tharun2075/snapline/releases/download/data-2026-11-30/keeper-race.json), [keeper-bench-events.jsonl](https://github.com/Tharun2075/snapline/releases/download/data-2026-11-30/keeper-bench-events.jsonl) (every reset unpause/deposit tx hash), [keeper-log.jsonl](https://github.com/Tharun2075/snapline/releases/download/data-2026-11-30/keeper-log.jsonl).
 
 ## 1. Latency (one tripping swap per loop, one tx sender at a time)
 
@@ -25,40 +25,11 @@ on the same testnet setup, and says plainly where it is as good.
 - 12 s mode: keeper slower in 10 of 11 loops, tie in 1.
 - 5 rows are fail (loops 2, 6, 10, 25, 26): all failed in the reset step (owner `unpause()` send: "nonce too low", "replacement underpriced", one "ExpectedPause"), before any swap was sent. They measure nothing and are not counted for either side.
 
-| loop | mode | status | swap (Base) | Snapline pause (Uni) | Snapline chain s / wall s | keeper pause (Uni) | keeper chain s / wall s | note |
-|---|---|---|---|---|---|---|---|---|
-| 1 | block | ok | [0xdb64b072](https://sepolia.basescan.org/tx/0xdb64b072393d7c9099d84a7fce1d6c04f90de795cb779d457ac44603bc688b1f) | [0xc30570d4](https://sepolia.uniscan.xyz/tx/0xc30570d41ef3bf3decf4b22610aa96e96c8fcbdb4fa70599485c2343906fa061) | 2 / 4.42 | [0xc149f17d](https://sepolia.uniscan.xyz/tx/0xc149f17dae71cd53430794ba802ad832c8a94f094c1bc2e84dd4fb46a9a96a89) | 3 / 5.27 |  |
-| 2 |  | fail | - | - |  /  | - |  /  | cast send unpause() failed: Error: serve |
-| 3 | block | ok | [0xbe641a0c](https://sepolia.basescan.org/tx/0xbe641a0c977b0aa0d411dc1ea876866c08ccd82c89fb9d5018ee1e4b06f2f965) | [0xeea57356](https://sepolia.uniscan.xyz/tx/0xeea5735631f921e20b83280e1f07f38d1cc6e35c77ff6045b8cd83b29ae9d6be) | 2 / 5.1 | [0x6611eec3](https://sepolia.uniscan.xyz/tx/0x6611eec3abe47617c01e8adbf55e6b11568ac3c3c78d3745e6f04c6862ff9366) | 3 / 6.05 |  |
-| 4 | block | ok | [0xe25ce140](https://sepolia.basescan.org/tx/0xe25ce140def4b4dfca6b51fa67f8bb8dfc8262f049f0472b9e0d3378584a3ce7) | [0x47eecf05](https://sepolia.uniscan.xyz/tx/0x47eecf05499f61301413499abbe0c897f6ef70bcdfe9bf7a7b8eb63076e05130) | 3 / 5.04 | [0xe120dcc1](https://sepolia.uniscan.xyz/tx/0xe120dcc160fd9818a75d5d3ce5b1904b0cb948ed9c06d222df35deac5dbc9ac0) | 3 / 5.05 |  |
-| 5 | block | ok | [0xb7d3027e](https://sepolia.basescan.org/tx/0xb7d3027e381bebf95e8b831d00b18c4037db17c1f479110e37edd60ee2bc17a5) | [0xb38d009f](https://sepolia.uniscan.xyz/tx/0xb38d009f5c5d325667dde8f6e18723d72afce2406bbe55843a487b9585a7ea5b) | 2 / 5.03 | [0x1c44ad0d](https://sepolia.uniscan.xyz/tx/0x1c44ad0de80c200e39c86e62cfa89ab83caac329e3c3d81775de9ff95829aea1) | 2 / 5.0 |  |
-| 6 |  | fail | - | - |  /  | - |  /  | cast send unpause() failed: Error: serve |
-| 7 | block | ok | [0x4abc3d76](https://sepolia.basescan.org/tx/0x4abc3d76d34223beb51e7a6343523f0023564fd54d78ee713f864b9797fb2748) | [0xc675764d](https://sepolia.uniscan.xyz/tx/0xc675764d37cfe12833ec332746c30463f9b036887e3307b28b5d1ec98ce7382c) | 2 / 4.09 | [0x74cc7a73](https://sepolia.uniscan.xyz/tx/0x74cc7a73297d2e66874047216de478c262fee09b163ec88d7f59ba641dafa746) | 3 / 5.08 |  |
-| 8 | block | ok | [0x7eea23b7](https://sepolia.basescan.org/tx/0x7eea23b7bb2f73aab8f61fcb2d8f7ab043cac066fdf789a362aa0dbf29c8fff5) | [0x587d69f2](https://sepolia.uniscan.xyz/tx/0x587d69f2bd4720b61754dac5b234e9e84339a12c5e4c373eb620d8afdd8ec9a3) | 3 / 6.27 | [0x7bfb8c3c](https://sepolia.uniscan.xyz/tx/0x7bfb8c3ceaa76df4a457500a86376fe4686a8c4c3f2655f98ef5706b6be8cf05) | 3 / 6.2 |  |
-| 9 | block | ok | [0xe0151303](https://sepolia.basescan.org/tx/0xe0151303451b0c8e1233a9af4415a450a8d5c98e97df94eeda02b9baddb29aaa) | [0x4182000f](https://sepolia.uniscan.xyz/tx/0x4182000fc1517fa3412bc687ae35f4c1379fb76d6c21bb6787160ebbdd3940c6) | 2 / 5.12 | [0xd64da783](https://sepolia.uniscan.xyz/tx/0xd64da783263a119a89f86b544c18d980a490d9ac4c06b13e800d1416271f2f63) | 2 / 5.11 |  |
-| 10 |  | fail | - | - |  /  | - |  /  | cast send unpause() failed: Error: serve |
-| 11 | block | ok | [0x1938700b](https://sepolia.basescan.org/tx/0x1938700be0cfea733ac0edecd0543c98fa73d18a07bbe9df30f5c365949d3f4c) | [0x900495e3](https://sepolia.uniscan.xyz/tx/0x900495e3311c947fd92cb3eb3456fd9b6dc82e04d0688c5e1389e937746e37be) | 3 / 5.54 | [0x432fbfc2](https://sepolia.uniscan.xyz/tx/0x432fbfc2ec7a3104499cf0346d121defc44083bc2d5c59584a4bb2d536ba140e) | 2 / 5.54 |  |
-| 12 | block | ok | [0xab2ffa76](https://sepolia.basescan.org/tx/0xab2ffa76ec9ed5ce43764d03da7a48cb8283f385fbc9023867ab7a4d5c204004) | [0x9fb6ec2a](https://sepolia.uniscan.xyz/tx/0x9fb6ec2a448c784f85e120064b950fa2e1ded25bed4f92c9f22e1b31952a17d8) | 2 / 4.2 | [0x65547e1e](https://sepolia.uniscan.xyz/tx/0x65547e1e7da1545b8b37183bfef926b24dfa3af0255b3e3d4e0acb5a137dab68) | 4 / 6.81 |  |
-| 13 | block | ok | [0x1ff8df53](https://sepolia.basescan.org/tx/0x1ff8df538cfaf032d7f03b2fd55ac6c3f897a0f1a8dda39ce16ad88fea6f81b4) | [0xb857f404](https://sepolia.uniscan.xyz/tx/0xb857f4045d5ecb4f20469df65c5df0aeb08368330449fd079c9c0d5bd95d2ce9) | 2 / 4.23 | [0x6765e5d1](https://sepolia.uniscan.xyz/tx/0x6765e5d111c66f7ab7e3c396d5db311f9c6071660c253b730a0533b9580c8979) | 2 / 4.21 |  |
-| 14 | block | ok | [0x16c1edbb](https://sepolia.basescan.org/tx/0x16c1edbb36908bd66bbb67bc8b9d7d9a916a2c47d46eceb85625a8e7cf3b3cdf) | [0x6baf53b7](https://sepolia.uniscan.xyz/tx/0x6baf53b7541c1b11df2a176caf1cfecbb7dd7cf509f49bd6469afc3bf9bc58ca) | 3 / 5.98 | [0x8a78ffa6](https://sepolia.uniscan.xyz/tx/0x8a78ffa60713fcfb44643b6a5dc87e0ba2553b9ffaa70f6988d5470cccdd9a51) | 2 / 5.06 |  |
-| 15 | block | ok | [0x780710bd](https://sepolia.basescan.org/tx/0x780710bda4215e5572bc15d71e53637e4cd16b005bc741aa24c058e374c4d163) | [0xa277bcd7](https://sepolia.uniscan.xyz/tx/0xa277bcd76e6f5d8b0f73b5329e6693fc97a40a21cf4894ab652153784853f9c0) | 2 / 5.12 | [0x421f3512](https://sepolia.uniscan.xyz/tx/0x421f3512a1a3e3b19bf930b8831070a5268dfcabf1793daf4c483f214670b42d) | 3 / 6.03 |  |
-| 16 | 12 | ok | [0xf789f660](https://sepolia.basescan.org/tx/0xf789f660462452baefd3b3e4c74fa8b8d3b86f8b7180661ef3afc7f9192c80d2) | [0x4219698a](https://sepolia.uniscan.xyz/tx/0x4219698a758311f62d5b2d95e2db1a7129a6776f7f1458a24e8f34c6aa9b6d5b) | 2 / 4.11 | [0x89b0af51](https://sepolia.uniscan.xyz/tx/0x89b0af5101814f13166d3f3b4b828a9480db711ba107f50202919ccba5947ba7) | 8 / 10.61 |  |
-| 17 | 12 | ok | [0x93f4ac82](https://sepolia.basescan.org/tx/0x93f4ac82111366c88df510737e6a57ab8e1b24a53e052f54c3d0d6f135f1523e) | [0x38b59ee7](https://sepolia.uniscan.xyz/tx/0x38b59ee7137c0499d32a7fa85892d23bf80190b997a8b07fde7082c353c0d54e) | 3 / 5.96 | [0x21d6a029](https://sepolia.uniscan.xyz/tx/0x21d6a029fd4fb9943db0fee9e3bc737d7f77ae06c7c031dbbf98433ba944c1b3) | 4 / 6.92 |  |
-| 18 | 12 | ok | [0x6c18e4a7](https://sepolia.basescan.org/tx/0x6c18e4a7bd07a6d188112629f8c6652e8a82aca442b8c0799794d9733f7fd42b) | [0x9cd9f4fd](https://sepolia.uniscan.xyz/tx/0x9cd9f4fd3d65b6ea812b254f6cfa0ec9f746f309b5dfa7d87aa5c33e7ec3a3ca) | 2 / 5.08 | [0x2bacf98a](https://sepolia.uniscan.xyz/tx/0x2bacf98aba453839504c41c45db88a803f0adfdead76703d900e45c65d0542d6) | 2 / 5.19 |  |
-| 19 | 12 | ok | [0xe9e46cf4](https://sepolia.basescan.org/tx/0xe9e46cf41217e562629fe0e3938a6e792408d7d65570dcdcd08417d46348cee8) | [0xb57e8d19](https://sepolia.uniscan.xyz/tx/0xb57e8d1985570449adad8c2339a9e22e638a73acd0f13d4960207470a5972c51) | 2 / 5.06 | [0x4af9ec91](https://sepolia.uniscan.xyz/tx/0x4af9ec91790e690363959062a9ba952778578dbdbb4404dcb338d6cfb6d7428a) | 8 / 10.42 |  |
-| 20 | 12 | ok | [0x6ab3eb29](https://sepolia.basescan.org/tx/0x6ab3eb292094093d55d7434a08b4c6ac170ffd15e827b1dfd80e7e8d5fbaa916) | [0x10e25fbc](https://sepolia.uniscan.xyz/tx/0x10e25fbc5d813ced96129cb92cdfb78402ae7ae9b5538952b8f48457141b02df) | 2 / 4.12 | [0xd761dc8c](https://sepolia.uniscan.xyz/tx/0xd761dc8c3cbdb9408b80698b45a2fd55736deaee8efc9fc3b019ddc72b7827f0) | 9 / 11.4 |  |
-| 21 | 12 | ok | [0x6b36b551](https://sepolia.basescan.org/tx/0x6b36b551c45f1ba50dbd149f8815ac77097f48dc65882c4f79b443cccd2d6edc) | [0xd85a000a](https://sepolia.uniscan.xyz/tx/0xd85a000a382c3ced3cbb66974852d5742e01bb7fddc3e70d7b8ec8acd69d97e8) | 3 / 5.01 | [0x7331278e](https://sepolia.uniscan.xyz/tx/0x7331278ee3a1f6dfc6501383d078c2a25766691dfef2c386d3ef23d98f46665e) | 7 / 9.7 |  |
-| 22 | 12 | ok | [0xd984d909](https://sepolia.basescan.org/tx/0xd984d9093ce40cb717ed91809671f4977c82240b17d0dc94f9ab39a845d0025e) | [0x63271b7b](https://sepolia.uniscan.xyz/tx/0x63271b7b2f4ed3a396a6b0eeb917adb9f98b4013b1c279bc041d0771513b566a) | 3 / 5.15 | [0x23de2e6d](https://sepolia.uniscan.xyz/tx/0x23de2e6d9e9f3e4e18beaca2d10da06d8b6f4b1a184af2bc81d73711f49b6162) | 4 / 5.95 |  |
-| 23 | 12 | ok | [0xfffa4787](https://sepolia.basescan.org/tx/0xfffa4787450177f058acf8c57a7dc887b40f3054722f0d9d723ae62277aede80) | [0x9b46015f](https://sepolia.uniscan.xyz/tx/0x9b46015fde553df133a103976529add754459d1a72244cb1a83cd5bec560b273) | 2 / 5.09 | [0x916717bd](https://sepolia.uniscan.xyz/tx/0x916717bd963e30352c865758242d40a809ae8572d8598d7bc969dc7dab7a403b) | 4 / 6.79 |  |
-| 24 | 12 | ok | [0x214884d7](https://sepolia.basescan.org/tx/0x214884d7ca45fc02a88d357ec28953bde54489c25f124e4af6a0473d575faf15) | [0x86ae07bb](https://sepolia.uniscan.xyz/tx/0x86ae07bbd4902043df28bf4206264348345394adb4348c02ec8d4bbe3d8aef83) | 2 / 5.08 | [0xbd06e864](https://sepolia.uniscan.xyz/tx/0xbd06e86440448b1b458a966c5044261036c17c8eb4ed36d93544863336e1312b) | 7 / 9.61 |  |
-| 25 |  | fail | - | - |  /  | - |  /  | cast send unpause() failed: Error: serve |
-| 26 |  | fail | - | - |  /  | - |  /  | cast send unpause() failed: Error: Faile |
-| 27 | 12 | ok | [0xc7c27e10](https://sepolia.basescan.org/tx/0xc7c27e10cfa7931c45384fc35d1ff55e112adb58dad12e9a0fede21f72d00827) | [0x4f4a109b](https://sepolia.uniscan.xyz/tx/0x4f4a109bab8e2d6da48c1e38b4befa860f1574e05d9eba7f982d1b6e58fab20e) | 2 / 4.73 | [0xf3475abd](https://sepolia.uniscan.xyz/tx/0xf3475abd6d08c41d29d76d7b825d1aee66517e66518253d2fa81cdf7b560e82c) | 6 / 8.93 |  |
-| 28 | 12 | ok | [0xa0506601](https://sepolia.basescan.org/tx/0xa0506601d0575228ddc918cad46ea207159a19da4c5c76201fa03543c881fd7b) | [0x0b6d0e4f](https://sepolia.uniscan.xyz/tx/0x0b6d0e4f77668c101b03a700d9ef643292ec963ad9db9456201b6ac9d065822f) | 2 / 4.74 | [0x51804afe](https://sepolia.uniscan.xyz/tx/0x51804afeb2aa1e5f71f7272d5f484f2354034004efc82ac8547ab64f8b439d56) | 7 / 9.77 |  |
+Every loop (tx hashes, chain and wall seconds): [KEEPER-LATENCY-LOOPS.md](KEEPER-LATENCY-LOOPS.md).
 
 ## 2. Concurrent drain race (n=23, keeper running)
 Batches: r4 = the 3 runs in the table below (full tx lists), r6 = 20 more runs in 4 chunks of 5 (2026-11-30, same setup,
-every tx hash per run in [keeper-race.json](keeper-race.json), `batch` field). Summary: `python3 script/keeper_race_stats.py`.
+per-run row in [keeper-race.csv](keeper-race.csv), every tx hash in the release asset [keeper-race.json](https://github.com/Tharun2075/snapline/releases/download/data-2026-11-30/keeper-race.json), `batch` field). Summary: `python3 script/keeper_race_stats.py`.
 Loss = successful withdrawals x 10 svUSD, out of 100 per vault per run.
 
 | Vault | n | min | median | mean | max | 95% CI of mean | runs with 0 loss |
@@ -86,8 +57,8 @@ A drainer holding 100 svUSD in each of the three vaults sends pre-signed 10 svUS
 | total | | | | 300 / 300 | 60 / 300 | 70 / 300 |
 
 - Loss = successful withdrawals x 10 svUSD. It matches the after-balances (control 0, Snapline 80 each run, keeper 70 / 90 / 70 from 100).
-  The raw `lost` field in keeper-race.json is wrong for the keeper vault: its `before` read came back stale (0, 70, 90) right after
-  the top-up deposit, so it shows -70 / -20 / +20. Corrected here; the json is left as written.
+  The raw `lost` field in the original keeper-race.json was wrong for the keeper vault: its `before` read came back stale (0, 70, 90) right after
+  the top-up deposit, so it shows -70 / -20 / +20. Fixed in the release copy and the csv (`lost` = ok withdrawals x step; the old value kept as `lost_raw_balance_diff`).
 - Snapline let exactly 2 withdrawals through every run. The keeper paused 1 block after Snapline in runs 1 and 3 (one extra
   withdrawal lands) and in the same block as Snapline in run 2, where tx order inside the block let only 1 keeper withdrawal through.
 - Withdrawal txs (status, send time after t=0):
@@ -104,7 +75,7 @@ A drainer holding 100 svUSD in each of the three vaults sends pre-signed 10 svUS
 ## Keeper down (n=3)
 The keeper process was stopped (`pkill`, then `pgrep -f "script/keeper.py --poll"` empty) and the same race was run 3 times with
 `keeper_bench.py --race --no-keeper`, which refuses to start while any keeper process is alive. Rows: `scenario` = `keeper-down` in
-[keeper-race.json](keeper-race.json).
+[keeper-race.csv](keeper-race.csv).
 
 | Vault | n | min | median | max | paused |
 |---|---|---|---|---|---|

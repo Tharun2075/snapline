@@ -39,7 +39,7 @@ is one Lasna reaction plus one Unichain callback.
 **Loss** = debt minus the collateral's value at the fair price (100 x 2,000 = 200,000 slUSD): what the lenders can
 never get back.
 
-## Result (read from chain; full record with every borrow tx: `deployments/lending-demo.json`)
+## Result (read from chain; summary in [lending-demo.json](lending-demo.json), every borrow tx in the release asset [lending-demo-full.json](https://github.com/Tharun2075/snapline/releases/download/data-2026-11-30/lending-demo-full.json))
 | run | vault | borrows ok / reverted | borrowed (slUSD) | over the fair limit | **bad debt** |
 |---|---|---|---|---|---|
 | 1 | control (no Snapline) | 33 / 3 | 330,000 | 180,000 | **130,000** |
