@@ -2,6 +2,8 @@
 
 The short version and the `make` targets are in the [README](../README.md#run-it-yourself). This page has the setup detail.
 
+First step after cloning: `make bootstrap` (fetches the submodules, runs `forge build` and `forge test`).
+
 ## Keys
 
 Use a testnet key only. Put it in an encrypted keystore once: `cast wallet import snapline-deployer --interactive` (it asks for the key and a password), then set `SNAPLINE_ACCOUNT=snapline-deployer` in `.env`. Commands then ask for the password, or read it from `SNAPLINE_PASSWORD_FILE` (mode 600). For the keeper daemon, which cannot prompt, import its key as `snapline-keeper` and set `KEEPER_ACCOUNT` and `KEEPER_PASSWORD_FILE`; [keystore_import.py](../script/keystore_import.py) imports both without putting the key on argv.

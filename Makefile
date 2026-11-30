@@ -9,8 +9,14 @@ FORGE ?= forge
 CAST  ?= cast
 
 CALLBACK_PROXY ?= 0x775c9B990ADe401060B78D0e98684eEf8d2466C1
-.PHONY: coverage-bench build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats check-refs drain-demo status \
+.PHONY: bootstrap coverage-bench build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats check-refs drain-demo status \
 	deploy-lending deploy-lending-snapline deploy-lending-vault lending-set-vault lending-demo lending-worstcase
+
+# Fresh clone: fetch submodules, build, run the offline tests.
+bootstrap:
+	git submodule update --init --recursive
+	$(FORGE) build
+	$(FORGE) test
 
 build:
 	$(FORGE) build

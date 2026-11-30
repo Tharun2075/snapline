@@ -192,8 +192,8 @@ Each trip opens a new epoch ([Snapline.sol#L232](src/Snapline.sol#L232)). Retrie
 You need Foundry and Python 3. Copy `.env.example` to `.env`, use a testnet key in an encrypted keystore (`cast wallet import snapline-deployer --interactive`). Keys, every `.env` variable and faucets: [docs/RUN.md](docs/RUN.md).
 
 ```sh
-git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
-make test               # fetches lib/ if empty, then 61 offline tests
+git clone https://github.com/Tharun2075/snapline && cd snapline
+make bootstrap          # submodules, forge build, forge test (offline)
 make deploy-origin      # MockPair on Base Sepolia      -> PAIR_ADDRESS
 make deploy-reactive    # Snapline on Lasna, seeded     -> SNAPLINE_ADDRESS
 make deploy-dest        # ProtectedVault on Unichain    -> VAULT_ADDRESS
