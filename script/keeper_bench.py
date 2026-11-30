@@ -291,7 +291,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["latency", "race"])
     ap.add_argument("--loops", type=int, default=10)
-    ap.add_argument("--out", default="deployments/keeper-latency.csv")
+    ap.add_argument("--out", default="runs/keeper-latency.csv")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--deposit", type=int, default=100 * 10**18)
     ap.add_argument("--step", type=int, default=10 * 10**18)
@@ -303,7 +303,7 @@ def main():
     ap.add_argument("--no-keeper", action="store_true", help="keeper-outage run: no keeper daemon may be running")
     a = ap.parse_args()
     NO_KEEPER = a.no_keeper
-    for f in (a.events, a.race_out):  # new runs go to runs/, never over the committed deployments/ data
+    for f in (a.events, a.race_out, a.out):  # new runs go to runs/, never over the committed deployments/ data
         os.makedirs(os.path.dirname(f) or ".", exist_ok=True)
     EV = open(a.events, "a")
     who = me()

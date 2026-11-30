@@ -26,7 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=10)
     ap.add_argument("--step", type=int, default=10 * 10**18)
-    ap.add_argument("--out", default="deployments/drain-demo.json")
+    ap.add_argument("--out", default="runs/drain-demo.json")
     a = ap.parse_args()
     ctl, prot = E["CONTROL_VAULT_ADDRESS"], E["VAULT_ADDRESS"]
     me = L.subprocess.run(["cast", "wallet", "address", *L.signer_args()],
@@ -74,6 +74,7 @@ def main():
                         "block_ts": L.block_ts("uni", lg["blockNumber"]), "epoch": int(lg["topics"][2], 16)}
     rec["after"] = {"control": L.call_u("uni", ctl, bal_sel), "protected": L.call_u("uni", prot, bal_sel),
                     "protected_paused": L.vault_paused()}
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     json.dump(rec, open(a.out, "w"), indent=1)
     for name in ("control", "protected"):
         ok = sum(1 for t in rec["txs"] if t["vault"] == name and t.get("status") == "ok")

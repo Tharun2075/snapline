@@ -16,6 +16,7 @@ build:
 	$(FORGE) build
 
 test:
+	@test -f lib/openzeppelin-contracts/package.json -a -f lib/forge-std/src/Test.sol -a -d lib/reactive-lib-omni/src || git submodule update --init --recursive
 	$(FORGE) test -vv
 
 fmt:
@@ -79,7 +80,7 @@ latency-stats:
 ## With vs without Snapline drain demo (needs CONTROL_VAULT_ADDRESS; see deployments/DRAIN-DEMO.md).
 drain-demo:
 	@bash -c '. script/signer.sh && snapline_signer'
-	PYTHONPATH=script python3 script/drain.py --out deployments/drain-demo.json
+	PYTHONPATH=script python3 script/drain.py --out runs/drain-demo.json
 
 ## Read-only state of the three contracts.
 status:
