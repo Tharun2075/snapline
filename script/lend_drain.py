@@ -22,6 +22,7 @@ Env: SNAPLINE_ACCOUNT keystore (or PRIVATE_KEY), LEND_PAIR, LEND_CONTROL, LEND_V
 import argparse
 import json
 import os
+import re
 import time
 
 import latency as L  # same RPC and send helpers as drain.py
@@ -67,7 +68,9 @@ def send_n(to, nonce, sig, *args, gas=200_000):
     out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC["uni"], *L.signer_args(),
                             "--gas-limit", str(gas), "--nonce", str(nonce), to, sig, *[str(x) for x in args]],
                            capture_output=True, text=True)
-    return (out.stdout.strip().split()[-1], "") if out.returncode == 0 else ("", out.stderr.strip()[-200:])
+    # cast errors can echo the RPC URL (which may carry an API key): redact before it reaches logs or the json
+    err = re.sub(r"https?://\S+", "<rpc>", out.stderr.strip())[-200:]
+    return (out.stdout.strip().split()[-1], "") if out.returncode == 0 else ("", err)
 
 
 NONCE = {}
