@@ -73,7 +73,7 @@ abstract contract SnaplineBase is Test {
 
     function _deploySnapline() internal returns (Snapline) {
         return new Snapline{value: 1 ether}(
-            ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, CB_GAS
+            ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, CB_GAS, 0, 0
         );
     }
 

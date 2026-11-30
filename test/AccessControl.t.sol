@@ -122,13 +122,13 @@ contract AccessControlTest is SnaplineBase {
 
     function test_ConstructorRejectsLowGasAndBadThresholds() public {
         vm.expectRevert(Snapline.GasLimitTooLow.selector);
-        new Snapline(ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, 99_999);
+        new Snapline(ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, 99_999, 0, 0);
         vm.expectRevert(Snapline.BadThreshold.selector);
-        new Snapline(ORIGIN, address(pair), DEST, WATCH, 0, DEPTH_BPS, REFRESH, RETRY, CB_GAS);
+        new Snapline(ORIGIN, address(pair), DEST, WATCH, 0, DEPTH_BPS, REFRESH, RETRY, CB_GAS, 0, 0);
         vm.expectRevert(Snapline.BadThreshold.selector);
-        new Snapline(ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, 10_000, REFRESH, RETRY, CB_GAS);
+        new Snapline(ORIGIN, address(pair), DEST, WATCH, PRICE_BPS, 10_000, REFRESH, RETRY, CB_GAS, 0, 0);
         vm.expectRevert(Snapline.ZeroAddress.selector);
-        new Snapline(ORIGIN, address(0), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, CB_GAS);
+        new Snapline(ORIGIN, address(0), DEST, WATCH, PRICE_BPS, DEPTH_BPS, REFRESH, RETRY, CB_GAS, 0, 0);
     }
 
     function test_CallbackPayloadReservesSenderSlot() public {

@@ -130,6 +130,7 @@ contract Snapline is AbstractReactive, Ownable {
     error GasLimitTooLow();
     error NotTripped();
     error IsRetired();
+    error BadSeed();
 
     /// @notice Deploys the watch and subscribes to the pool's Sync events. Send lREACT with the deployment
     ///         to fund reactive transactions.
@@ -142,6 +143,10 @@ contract Snapline is AbstractReactive, Ownable {
     /// @param refreshInterval_ Seconds between reference refreshes.
     /// @param retryAfter_ Seconds before a same-epoch re-send.
     /// @param callbackGasLimit_ Gas limit for the pause callback (>= 100000).
+    /// @param seedPrice_ Reference price to start from (18-decimal token1 per token0, e.g. from the pool's
+    ///        `getReserves()` at deploy time), so the first Sync after deploy can already trip.
+    /// @param seedDepth_ Reference depth (sqrt(reserve0 * reserve1)) to start from. Both seeds zero: the
+    ///        first Sync only sets the reference (the v1 behaviour).
     constructor(
         uint256 originChainId_,
         address pair_,
@@ -151,7 +156,9 @@ contract Snapline is AbstractReactive, Ownable {
         uint256 depthDropBps_,
         uint256 refreshInterval_,
         uint256 retryAfter_,
-        uint64 callbackGasLimit_
+        uint64 callbackGasLimit_,
+        uint256 seedPrice_,
+        uint256 seedDepth_
     ) payable Ownable(msg.sender) {
         if (pair_ == address(0)) revert ZeroAddress();
         if (
@@ -160,6 +167,7 @@ contract Snapline is AbstractReactive, Ownable {
             revert BadThreshold();
         }
         if (callbackGasLimit_ < MIN_CALLBACK_GAS) revert GasLimitTooLow();
+        if ((seedPrice_ == 0) != (seedDepth_ == 0)) revert BadSeed();
         originChainId = originChainId_;
         pair = pair_;
         destinationChainId = destinationChainId_;
@@ -169,6 +177,7 @@ contract Snapline is AbstractReactive, Ownable {
         refreshInterval = refreshInterval_;
         retryAfter = retryAfter_;
         callbackGasLimit = callbackGasLimit_;
+        if (seedPrice_ != 0) _setBaseline(seedPrice_, seedDepth_);
 
         SYSTEM.subscribe(
             originChainId_, pair_, SYNC_TOPIC0, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE
