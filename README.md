@@ -1,17 +1,17 @@
 # Snapline
 
-[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 54 offline tests, docs link and line-ref checks)
+[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 61 offline tests, docs link and line-ref checks)
 
 **Demo video (2:36):** https://youtu.be/iBYbAQhViaQ
 
 **Snapline stops a price-manipulation drain from running on.** When a swap moves a watched pool too far, Snapline pauses the lending market or vault that prices from it, with no off-chain bot or hot key to keep alive. Reactive Network, Track 1 ("Every Second Counts").
 
-- **Lending bad debt, live (3 runs):** a lending vault priced from the pool's spot reserves; one manipulation swap, then a borrow about every second. Unprotected: **130,000 slUSD bad debt per run (390,000 over 3 runs)**. With Snapline: **0** in every run, paused 2 s after the swap. [Details](#lending-market-drain-the-headline-result).
+- **Lending bad debt, live worst case (3 runs):** a spot-priced vault capped at 50,000 slUSD of borrows per block; one manipulation swap, then a max borrow every block. Without Snapline: **137,162 slUSD bad debt per run**. With Snapline: **0** in every run, paused 2 blocks after the swap; by design at most 150,000 can leave in that window, under the 200,000 collateral value. A same-transaction (atomic, flash-style) attack still gets one block's room: no after-the-fact reaction can stop it. [Details](#lending-market-drain-the-headline-result).
 - **Concurrent race with a keeper bot (23 runs):** a drainer takes 10 of 100 svUSD per round from three vaults at once. Median loss: unprotected **100**, Snapline **20**, keeper checking every block **30**. With the keeper process down (3 runs) its vault lost **100**; Snapline still lost 20.
-- **Honest about the keeper:** a per-block keeper is a near-tie on speed (Snapline better in 12 runs, worse in 7, 4 ties). The edge is no 24/7 server, no hot key with pause rights, no single operator, and an on-chain record of every decision on Lasna.
+- **Honest about the keeper:** a per-block keeper is a near-tie on speed (Snapline better in 12 runs, worse in 7, 4 ties). The edge: no 24/7 server, no hot key with pause rights, no single operator, an on-chain record of every decision.
 - **Speed:** swap to pause median **2 s**, p95 3 s (chain clock), 22 of 22 live loops on the seeded v2 deployment.
 
-It does **not** stop single-transaction flash-loan attacks ([limits](#honest-limits)). It holds no funds, makes no trades and can only call `pause()`; only a human unpauses.
+It does **not** stop same-transaction (atomic, flash-loan) attacks; no after-the-fact reaction can ([limits](#honest-limits)). It holds no funds, makes no trades and can only call `pause()`; only a human unpauses.
 
 ## How it works
 
@@ -32,18 +32,18 @@ flowchart LR
 
 ## Lending-market drain (the headline result)
 
-A lending vault ([`src/LendingVault.sol`](src/LendingVault.sol)) prices its collateral from the **spot reserves** of the pool Snapline watches and lends up to 75% of that value. One swap raises the collateral price from 2,000 to 4,495.5, so 100 slETH (really worth 200,000 slUSD) suddenly backs 337,162 slUSD of loans. The pool and both vaults are on Unichain Sepolia. The attacker deposits 100 slETH in each vault, swaps, then borrows 10,000 slUSD from each about once per second (36 rounds).
+A lending vault ([`src/LendingVault.sol`](src/LendingVault.sol)) lends up to 75% of collateral priced at the pool's **spot reserves**. One swap lifts the price from 2,000 to 4,495.5, so 100 slETH (worth 200,000 slUSD) backs 337,162 slUSD. The capped version ([`src/RateLimitedLendingVault.sol`](src/RateLimitedLendingVault.sol)) also lets at most 50,000 leave per block, so before the pause at most `cap x (blocks swap->pause + 1)` = 150,000 can leave. Both vaults below use the same contract and cap on Unichain Sepolia; the attacker deposits 100 slETH in each, swaps, calls `borrowMax()` on each every block (pre-signed).
 
-| 3 live runs, same settings | borrowed (slUSD) | bad debt per run (slUSD) | pause |
+| 3 live worst-case runs | borrowed (slUSD) | bad debt per run (slUSD) | pause |
 |---|---|---|---|
-| control vault (no Snapline) | 330,000 in each run | **130,000** in each run | none |
-| protected vault (Snapline) | 0, 0 and 10,000 | **0** in each run | 2 blocks / 2 s after the swap, e.g. [run 1](https://sepolia.uniscan.xyz/tx/0x32f28f36d18c33c0c2f63eecd30880a975a5934cea3e37c927634869b9e4ec1d) |
+| control (cap, no Snapline) | 337,162 in each run | **137,162** in each run | none |
+| protected (cap + Snapline) | 100,000 in each run (bound 150,000) | **0** in each run | 2 blocks after the swap, e.g. [run 1](https://sepolia.uniscan.xyz/tx/0x89557c2a2938fc22ccd8007e8ccb8d092ac3cdb9b892f8a5bbceb468df00a2ab) |
 
-Run 3's one borrow landed just before the pause, under the fair limit. Mock pool; one full-size borrow in the block after the swap would still beat the pause. Every tx and the limits: [deployments/LENDING-DEMO.md](deployments/LENDING-DEMO.md), record [deployments/lending-demo.json](deployments/lending-demo.json).
+The cap alone only slows the drain (8 blocks); the pause ends it. Window: 2 blocks (~2 s), so the bound is 3 blocks of cap. A same-transaction or same-block attack gets one block's room (50,000) and no reaction can stop it. Earlier paced runs, uncapped vault: 130,000 bad debt unprotected, 0 protected. Mock pool. Every tx, options weighed, limits: [deployments/LENDING-DEMO.md](deployments/LENDING-DEMO.md), records [lending-worstcase.json](deployments/lending-worstcase.json), [lending-demo.json](deployments/lending-demo.json).
 
 ## Keeper comparison (measured)
 
-The alternative a protocol would pick is an off-chain keeper bot with a pause role. We ran one ([script/keeper.py](script/keeper.py), same trip rule, pre-signed pause tx) against its own vault on the same pool and swaps. Every run and tx: [deployments/KEEPER-BASELINE.md](deployments/KEEPER-BASELINE.md), raw rows [deployments/keeper-race.csv](deployments/keeper-race.csv).
+The usual alternative is an off-chain keeper bot with a pause role. We ran one ([script/keeper.py](script/keeper.py), same trip rule, pre-signed pause tx) against its own vault on the same pool and swaps. Runs: [deployments/KEEPER-BASELINE.md](deployments/KEEPER-BASELINE.md), rows [deployments/keeper-race.csv](deployments/keeper-race.csv).
 
 | | n | swap to pause, chain s median / p95 |
 |---|---|---|
@@ -95,9 +95,9 @@ All 22 loops (13 at 2 s, 9 at 3 s): chain clock (pause block time minus swap blo
 
 Raw: [deployments/latency-v2.csv](deployments/latency-v2.csv) (`make latency-stats`); method: [deployments/LATENCY.md](deployments/LATENCY.md#v2-seeded-2026-11-30), [docs/RUN.md](docs/RUN.md#latency-method). Chain-clock numbers are ±1-2 s (whole seconds, skewed sequencers). No `rearm()` was needed.
 
-**Reactscan export** ([deployments/reactscan-export.json](deployments/reactscan-export.json), from [script/reactscan_export.py](script/reactscan_export.py), public API, every execution with its tx hash), 2026-11-30: v2 **66 `react()` runs, 66 success, 22 callbacks**; lending **12 runs, 12 success, 3 callbacks**; v1 (history) **241 runs, 241 success, 73 callbacks**; debt 0 on all three. Full export: [release data-2026-11-30](https://github.com/Tharun2075/snapline/releases/tag/data-2026-11-30).
+**Reactscan export** ([deployments/reactscan-export.json](deployments/reactscan-export.json), from [script/reactscan_export.py](script/reactscan_export.py), public API, every execution with its tx hash), 2026-11-30: v2 **66 `react()` runs, 66 success, 22 callbacks**; lending **12 runs, 12 success, 3 callbacks**; v1 (history) **241 runs, 241 success, 73 callbacks**; debt 0 on all three; full export in [release data-2026-11-30](https://github.com/Tharun2075/snapline/releases/tag/data-2026-11-30).
 
-**History, v1 (2026-11-29/30).** The demo video shows v1 loop 1 (swap 0:52, `react()` 1:02, `pause()` 1:12, feedback 1:19; drain demo 1:36-2:01), written up in [deployments/LOOP-1.md](deployments/LOOP-1.md). v1 ran 24 loops, 23 paused ([latency.csv](deployments/latency.csv)); it had no seed, so its first `Sync` only set the reference. After loop 24 Snapline missed the feedback because its Lasna gas credit ran out, so every run now starts with `make debt-guard` ([script/debt_guard.sh](script/debt_guard.sh)), which calls the public `coverDebt()` when `debt(address)` is non-zero.
+**History, v1 (2026-11-29/30).** The demo video shows v1 loop 1 (swap 0:52, `react()` 1:02, `pause()` 1:12, feedback 1:19; drain demo 1:36-2:01), written up in [deployments/LOOP-1.md](deployments/LOOP-1.md). v1 ran 24 loops, 23 paused ([latency.csv](deployments/latency.csv)); it had no seed, so its first `Sync` only set the reference. After loop 24 its Lasna gas credit ran out, so every run now starts with `make debt-guard` ([script/debt_guard.sh](script/debt_guard.sh)), which calls `coverDebt()` when `debt(address)` is non-zero.
 
 ## Contract addresses
 
@@ -188,7 +188,7 @@ You need Foundry and Python 3. Copy `.env.example` to `.env`, use a testnet key 
 
 ```sh
 git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
-make build && make test # 54 tests, offline
+make build && make test # 61 tests, offline
 make deploy-origin      # MockPair on Base Sepolia      -> PAIR_ADDRESS
 make deploy-reactive    # Snapline on Lasna, seeded     -> SNAPLINE_ADDRESS
 make deploy-dest        # ProtectedVault on Unichain    -> VAULT_ADDRESS
@@ -204,31 +204,23 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tests
 
-`forge test`: 54 tests in 6 suites, fuzz runs 1024: [FaultScenarios](test/FaultScenarios.t.sol) 17 (trips, retries, duplicate and stale epochs, feedback, re-arm), [AccessControl](test/AccessControl.t.sol) 12 (spoofed callbacks, owner-only), [NoRevertFuzz](test/NoRevertFuzz.t.sol) 7 (`react()` never reverts), [LendingVault](test/LendingVault.t.sol) 10, [KeeperVault](test/KeeperVault.t.sol) 5, [SeededBaseline](test/SeededBaseline.t.sol) 3. Key tests: `testFuzz_T10_DirectCallReverts` (spoofing), `test_T6d_StaleEpochAfterUnpauseIsNoOp` (duplicates), `testFuzz_T8_RandomLogNeverReverts`.
-
-Clean clone at commit 8e5a489, 2026-11-30:
+`forge test`: 61 tests in 7 suites, fuzz runs 1024: [FaultScenarios](test/FaultScenarios.t.sol) 17 (trips, retries, stale epochs, re-arm), [AccessControl](test/AccessControl.t.sol) 12 (spoofed callbacks), [NoRevertFuzz](test/NoRevertFuzz.t.sol) 7, [LendingVault](test/LendingVault.t.sol) 10, [RateLimitedLendingVault](test/RateLimitedLendingVault.t.sol) 7 (control fully drained, protected within the bound for any latency), [KeeperVault](test/KeeperVault.t.sol) 5, [SeededBaseline](test/SeededBaseline.t.sol) 3.
 
 ```text
-Ran 10 tests for test/LendingVault.t.sol:LendingVaultTest
-Ran 3 tests for test/SeededBaseline.t.sol:SeededBaselineTest
-Ran 12 tests for test/AccessControl.t.sol:AccessControlTest
-Ran 17 tests for test/FaultScenarios.t.sol:FaultScenariosTest
-Ran 5 tests for test/KeeperVault.t.sol:KeeperVaultTest
-Ran 7 tests for test/NoRevertFuzz.t.sol:NoRevertFuzzTest
-Ran 6 test suites in 83.50ms (493.91ms CPU time): 54 tests passed, 0 failed, 0 skipped (54 total tests)
+Ran 7 test suites in 114.00ms (676.71ms CPU time): 61 tests passed, 0 failed, 0 skipped (61 total tests)
 ```
 
-CI runs `script/check_line_refs.py`: it fails if a cited `src/*.sol` line no longer holds the cited code.
+CI runs `script/check_line_refs.py`: it fails if a cited `src/*.sol` line moved.
 
 ## Honest limits
 
-- **Single-transaction attacks.** A flash-loan attack that exits in one transaction or block is over before any event reaches Lasna.
-- **The 2-6 s window.** Exits between swap and pause still go through; Snapline narrows the window, it does not close it.
-- **Coarse signals.** One pool's price and depth against thresholds: misses attacks that do not move that pool; a real large move can trip it (a false trip only pauses until a human checks).
-- **Gas credit on Lasna.** A reactive contract pays for each run from its Lasna balance; past its debt the network stops running it and missed events are not replayed (v1 loop 24). Fix: fund it, call the public `coverDebt()` ([Snapline.sol#L383](src/Snapline.sol#L383)), run the debt guard.
-- **The reference at deploy.** The deploy seeds the reference from current reserves ([script/seed.py](script/seed.py)); a pool manipulated at that moment gives a wrong seed. With no seed, the first `Sync` only sets the reference ([Snapline.sol#L218-L222](src/Snapline.sol#L218-L222)).
+- **Same-transaction attacks.** A swap and exit in one transaction or block (flash-loan style) ends before any event reaches Lasna; no after-the-fact reaction can stop it. A per-block cap limits it to one block's room.
+- **The 2-6 s window.** Exits between swap and pause still go through; Snapline narrows the window; only a cap in the contract bounds what leaves in it.
+- **Coarse signals.** One pool's price and depth against thresholds: misses attacks that do not move it; a real large move can trip it (a false trip only pauses until a human checks).
+- **Gas credit on Lasna.** Each run is paid from the contract's Lasna balance; in debt it stops and missed events are not replayed (v1 loop 24). Fix: fund it, call the public `coverDebt()` ([Snapline.sol#L383](src/Snapline.sol#L383)), run the debt guard.
+- **The reference at deploy.** The deploy seeds the reference from current reserves ([script/seed.py](script/seed.py)); a pool manipulated then gives a wrong seed. With no seed, the first `Sync` only sets the reference ([Snapline.sol#L218-L222](src/Snapline.sol#L218-L222)).
 - **Keeper race.** One self-run keeper; RPC outages, gas spikes and redundant hosted keepers were not tested.
-- **Test setup only.** Testnets, mock pools, vaults built for the demo (the lending vault prices from spot on purpose). Not audited.
+- **Test setup only.** Testnets, mock pools, vaults built for the demo (the lending vault uses spot on purpose). Not audited.
 
 ## Licence
 

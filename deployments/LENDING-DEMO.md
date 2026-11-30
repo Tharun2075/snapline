@@ -67,16 +67,51 @@ Run 3's first protected borrow ([0xef330786...f8128](https://sepolia.uniscan.xyz
 landed in the pause block but before the pause tx, so it went through: 10,000 slUSD, still under the 150,000 fair
 limit, so no bad debt. The other 35 protected borrows in run 3 reverted.
 
+## Worst case: no pacing, per-block cap (record [lending-worstcase.json](lending-worstcase.json))
+The paced runs above left one gap open: a single full-size borrow in the block after the swap lands before the pause
+(swap + 2 blocks) and drains the vault. Options weighed:
+- **(a) Lagged or TWAP price in the vault.** Removes the spot exploit, but then the oracle does the protecting, not
+  Snapline, and the demo shows nothing about the pause.
+- **(b) A vault-wide borrow cap per block (circuit-breaker style, as in ERC-7265), plus Snapline's pause.** The cap
+  bounds what can leave before the pause lands: at most `cap x (pause block - swap block + 1)`.
+- **(c) Cut the claim** to "narrows the window".
+
+**Pick: (b).** [`src/RateLimitedLendingVault.sol`](../src/RateLimitedLendingVault.sol) adds `maxBorrowPerBlock` to the
+same vault; `borrowMax()` takes whatever the limit and the block's room allow. With cap 50,000 slUSD and the measured
+2-block window the bound is **150,000**, below the 200,000 fair value of the collateral, so the protected market cannot
+take bad debt in that window. Tests R01-R07 in
+[`test/RateLimitedLendingVault.t.sol`](../test/RateLimitedLendingVault.t.sol) check the cap, the bound (fuzzed) and that
+a vault with the cap but no pause is drained to the full pumped limit.
+
+Setup: a fresh pool, a control vault (same contract, **same cap, no Snapline**), and a protected vault with its own
+Snapline (`LENDCAP_*` in `.env`). The attacker pre-signs the swap and 72 `borrowMax()` calls before the swap, then
+broadcasts the swap and then one call to each vault per round, about one round per block (36 rounds), with no pacing. 3 live runs on
+Unichain Sepolia; every swap, react and pause tx has status 1.
+
+| run | swap | react (Lasna) | pause | blocks swap->pause | protected borrows (swap+1, swap+2) | protected borrowed / bad debt | control borrowed / bad debt |
+|---|---|---|---|---|---|---|---|
+| 1 | [0xd59b…298e](https://sepolia.uniscan.xyz/tx/0xd59be73fd5870b7a02cb2edc586319dff22b34b9dd729ca7b445e75f6a9d298e) | [0x4911…d571](https://lasna.reactscan.net/tx/0x491179f4a455db30c184f3b7d9cef5278aa10b4b7d58d87066c89200a02fd571) | [0x8955…a2ab](https://sepolia.uniscan.xyz/tx/0x89557c2a2938fc22ccd8007e8ccb8d092ac3cdb9b892f8a5bbceb468df00a2ab) | 2 | [0x6b67…804f](https://sepolia.uniscan.xyz/tx/0x6b67e58f18368c2d07486fa3b831e9d080d0a8619e584a71c03fd583aa28804f), [0x50c2…8c6d](https://sepolia.uniscan.xyz/tx/0x50c23d8ddb7e05e64f6b83ddfd711113a8e6411da95765d8a35eb4e452fd8c6d); first paused revert [0x5cc9…58f3](https://sepolia.uniscan.xyz/tx/0x5cc915f0ac13da6b4d327744881a575ef31d31a6db8c42fb1c910b7f809158f3) | 100,000 / **0** | 337,162 / **137,162** |
+| 2 | [0xb9d0…c4a6](https://sepolia.uniscan.xyz/tx/0xb9d043fc8a34cc7c19a0175d11efa1f93b5f3e320497759b0cfaad5ac766c4a6) | [0x611b…de8d](https://lasna.reactscan.net/tx/0x611bf84762e70c012bb7a7c092ef8a793e9727c8bbfccb91ade73453e58cde8d) | [0x9c1e…9af1](https://sepolia.uniscan.xyz/tx/0x9c1e03dbe0a28fa9bc1784b048c4b82c75f95643520b82278ff90e29fef89af1) | 2 | [0xdcf9…9206](https://sepolia.uniscan.xyz/tx/0xdcf9a24f2d1cf0442e585f831501c33aad52fe722e6f27d3087c9e8e4db69206), [0x7308…67de](https://sepolia.uniscan.xyz/tx/0x7308a4101de754c6885e3d61f95759eb03ae80fb7207bdaf3b49ac61727867de); first paused revert [0x8987…8b7b](https://sepolia.uniscan.xyz/tx/0x8987efccf7bf0154dc025957b40cbe9a6dfc47628f3cef1ee14d611c9ed88b7b) | 100,000 / **0** | 337,162 / **137,162** |
+| 3 | [0xec99…bec4](https://sepolia.uniscan.xyz/tx/0xec999e7f1eea3ed1174dff749eddb61ffb357b011c98a7c9fb2e13822458bec4) | [0xfc4d…1c98](https://lasna.reactscan.net/tx/0xfc4d3db64fb2fe42a4179c4cca3d7932cad579732e68285643837e81c39b1c98) | [0x4711…da67](https://sepolia.uniscan.xyz/tx/0x47113251c017088dd56ed7495e5c509cc2503eb0114ce05be9bbd3c8415eda67) | 2 | [0xd176…5947](https://sepolia.uniscan.xyz/tx/0xd176ca3a6fdb1d714d8502b587cdbe7857c7d3595dbbd7c2fd6d704040635947), [0x5d67…330a](https://sepolia.uniscan.xyz/tx/0x5d67cfdd979baf0e19d8d6e2ced560c5b2566191cb25ded053aed1495060330a); first paused revert [0x7573…e756](https://sepolia.uniscan.xyz/tx/0x757328920fb7d8cc94b7e2b141985db68a78d92cbdc62c2fdd15fe8eac4ce756) | 100,000 / **0** | 337,162 / **137,162** |
+
+The control vault took 50,000 per block until the pumped limit (337,162) about 8 blocks after the swap: the cap alone
+only slows a drain. With Snapline the vault paused at swap + 2 and the remaining 34 calls per run reverted. In these
+runs the protected call missed the swap block itself (it was sent after the control call), so it took 100,000, not the
+150,000 the bound allows; the bound is what the design guarantees.
+
+**What no reaction can stop.** A swap and a borrow in the same transaction (flash-loan style), or in the same block,
+are over before any event reaches Lasna. The cap is the only thing between that attacker and the vault: one block's
+room, 50,000 here. Snapline bounds the multi-block drain; it does not stop an atomic one.
+
 ## Honest limits
 - **Mock pool, test tokens, testnet liquidity.** The pool is our own MockPair with 1,000 / 2,000,000 seed reserves and
   freely minted tokens, so the swap costs the attacker nothing real and the swap's own cost is left out of the loss.
   On a real pool the manipulation costs money and arbitrage pushes back.
 - **Do not price from spot.** The vault prices collateral from spot reserves on purpose, to show the attack. Real
   markets use TWAPs or external oracles; Snapline is a backstop, not a fix for a bad oracle.
-- **Pacing decides the result.** The attacker borrowed in 10,000 chunks, about 3 blocks per round, so the pause at
-  swap + 2 blocks stopped the protected vault almost at once. A single borrow of the full 337,162 in the block after
-  the swap (swap + 1) would have drained the protected vault too, and a swap + borrow in one block or one tx beats any
-  asynchronous guard. Snapline narrows the window; it does not close it (see `LATENCY.md`).
+- **Pacing decided the first result.** The paced runs (10,000 chunks) were stopped almost at once; a single full-size
+  borrow at swap + 1 would have drained the plain vault. The capped vault above closes that gap to a stated bound
+  (cap x 3 blocks); atomic or same-block attacks still get one block's room (see `LATENCY.md`).
 - **One account plays every role.** The attacker is also the deployer and the owner of both vaults and the pool; the
   owner's `writeOff` is how the loss is booked and the demo reset, not a feature a real market would expose this way.
 - **3 runs, same settings.** Each run used the same pool reset to 2,000, so the numbers repeat; they show the
@@ -87,3 +122,5 @@ In `.env`: `SNAPLINE_ACCOUNT` (keystore), `CALLBACK_PROXY`, `WATCH_ID`. Then, pa
 `make deploy-lending` (pool, tokens, control vault) -> `make deploy-lending-snapline` (Lasna, origin = dest = 1301)
 -> `make deploy-lending-vault` (protected vault) -> `make lending-set-vault` -> `make lending-demo` (RUNS=3 by
 default; each run resets the pool and unpauses the protected vault itself).
+Worst case: deploy with `LEND_CAP=50000000000000000000000` (50,000e18) set, put the addresses in `LENDCAP_*`, then `make lending-worstcase` (output
+`runs/lending-worstcase.json`).

@@ -10,7 +10,7 @@ CAST  ?= cast
 
 CALLBACK_PROXY ?= 0x775c9B990ADe401060B78D0e98684eEf8d2466C1
 .PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats check-refs drain-demo status \
-	deploy-lending deploy-lending-snapline deploy-lending-vault lending-set-vault lending-demo
+	deploy-lending deploy-lending-snapline deploy-lending-vault lending-set-vault lending-demo lending-worstcase
 
 build:
 	$(FORGE) build
@@ -113,4 +113,10 @@ lending-set-vault:
 ## Live over-borrow runs against the control and protected lending vaults (RUNS=3 by default; testnet txs).
 lending-demo:
 	@bash -c '. script/signer.sh && snapline_signer'
-	PYTHONPATH=script python3 script/lend_drain.py --runs $(or $(RUNS),3) --out deployments/lending-demo.json
+	PYTHONPATH=script python3 script/lend_drain.py --runs $(or $(RUNS),3) --out runs/lending-demo.json
+
+## Worst-case attacker against the capped vault pair (LENDCAP_* in .env): pre-signed borrowMax() from the swap on.
+lending-worstcase:
+	@bash -c '. script/signer.sh && snapline_signer'
+	LEND_PAIR=$(LENDCAP_PAIR) LEND_CONTROL=$(LENDCAP_CONTROL) LEND_VAULT=$(LENDCAP_VAULT) LEND_SNAPLINE=$(LENDCAP_SNAPLINE) \
+	  PYTHONPATH=script python3 script/lend_drain.py --worst --runs $(or $(RUNS),3) --out runs/lending-worstcase.json

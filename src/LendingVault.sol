@@ -164,7 +164,7 @@ contract LendingVault is AbstractCallback, Ownable, Pausable {
         emit CollateralDeposited(msg.sender, amount_);
     }
 
-    function borrow(uint256 amount_) external whenNotPaused {
+    function borrow(uint256 amount_) public virtual whenNotPaused {
         uint256 avail = available(msg.sender);
         if (amount_ > avail) revert ExceedsLimit(amount_, avail);
         debtOf[msg.sender] += amount_;

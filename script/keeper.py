@@ -103,11 +103,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--poll", default="block", help="'block' (every new Base block) or seconds, e.g. 12")
     ap.add_argument("--head-ms", type=int, default=250, help="head polling period in block mode")
-    ap.add_argument("--log", default="deployments/keeper-log.jsonl")
+    ap.add_argument("--log", default="runs/keeper-log.jsonl")  # new runs never touch deployments/
     ap.add_argument("--state", default=".keeper/state.json")
     a = ap.parse_args()
     every = None if a.poll == "block" else float(a.poll)
     sender = Sender()
+    os.makedirs(os.path.dirname(a.log) or ".", exist_ok=True)
     logf = open(a.log, "a")
 
     def log(**kw):

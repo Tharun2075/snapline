@@ -297,12 +297,14 @@ def main():
     ap.add_argument("--step", type=int, default=10 * 10**18)
     ap.add_argument("--rounds", type=int, default=10)
     ap.add_argument("--interval", type=float, default=1.0)
-    ap.add_argument("--race-out", default="deployments/keeper-race.json")
-    ap.add_argument("--events", default="deployments/keeper-bench-events.jsonl")
+    ap.add_argument("--race-out", default="runs/keeper-race.json")
+    ap.add_argument("--events", default="runs/keeper-bench-events.jsonl")
     ap.add_argument("--start-dir", type=int, default=1)
     ap.add_argument("--no-keeper", action="store_true", help="keeper-outage run: no keeper daemon may be running")
     a = ap.parse_args()
     NO_KEEPER = a.no_keeper
+    for f in (a.events, a.race_out):  # new runs go to runs/, never over the committed deployments/ data
+        os.makedirs(os.path.dirname(f) or ".", exist_ok=True)
     EV = open(a.events, "a")
     who = me()
     if a.mode == "latency":

@@ -1,0 +1,501 @@
+{
+ "chain": "Unichain Sepolia (1301)",
+ "snapline_chain": "Reactive Lasna",
+ "attacker": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+ "pair": "0x0DBf940D3FA195ef2A54B44C98Da27889ea71b8e",
+ "token0": "0x7446c85e59bfc6a1c9d2502730f780fa79046f22",
+ "token1": "0x3c53605ed9047fd3f997f50fb503df1f30c74626",
+ "control_vault": "0xF48422BA52168C3acf4BE2f96Fb33deFDDbCA249",
+ "protected_vault": "0x6f43cCe02Cd8d3181297A36a876c9C2ea34Dc7aa",
+ "snapline": "0x466cC073D3CaA454359c2e9a06cFc41c93AA1040",
+ "ltv_bps": 7500,
+ "runs": [
+  {
+   "run": 1,
+   "p0": 2000000000000000000000,
+   "reserves_before": [
+    1000000000000000000000,
+    2000000000000000000000000
+   ],
+   "coll": 100000000000000000000,
+   "pump": 1000000000000000000000000,
+   "mode": "worst-case: borrowMax() on both vaults every 0.3 s from the swap on",
+   "cap": 50000000000000000000000,
+   "swap": {
+    "tx": "0xd59be73fd5870b7a02cb2edc586319dff22b34b9dd729ca7b445e75f6a9d298e",
+    "sent_wall": "2026-11-30T05:17:14.566Z",
+    "status": 1,
+    "block": 69163408,
+    "block_ts": 1796015836
+   },
+   "spot_after_swap": 4495499999999999999995,
+   "pause": {
+    "tx": "0x89557c2a2938fc22ccd8007e8ccb8d092ac3cdb9b892f8a5bbceb468df00a2ab",
+    "status": 1,
+    "block": 69163410,
+    "block_ts": 1796015838,
+    "epoch": 1
+   },
+   "react": {
+    "tx": "0x491179f4a455db30c184f3b7d9cef5278aa10b4b7d58d87066c89200a02fd571",
+    "status": 1,
+    "block": 9591522
+   },
+   "borrows": [
+    {
+     "round": 1,
+     "vault": "control",
+     "tx": "0x333a07612db3c6a6160ece2b93e6562a69571aac774bb006a546da9e5dc35a04",
+     "block": 69163408,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 1,
+     "vault": "protected",
+     "tx": "0x6b67e58f18368c2d07486fa3b831e9d080d0a8619e584a71c03fd583aa28804f",
+     "block": 69163409,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "control",
+     "tx": "0x545491de847e603f20d88d9ebdcb06848e6d44da30727efe6ebf74a35855a41f",
+     "block": 69163409,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "protected",
+     "tx": "0x50c23d8ddb7e05e64f6b83ddfd711113a8e6411da95765d8a35eb4e452fd8c6d",
+     "block": 69163410,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "control",
+     "tx": "0x6ecc31d0f66e6668c13b162e7d29e2572f27c1f611d5ce6a41c6cf105edab042",
+     "block": 69163411,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "protected",
+     "tx": "0x5cc915f0ac13da6b4d327744881a575ef31d31a6db8c42fb1c910b7f809158f3",
+     "block": 69163411,
+     "status": "reverted: paused"
+    },
+    {
+     "round": 4,
+     "vault": "control",
+     "tx": "0x7da74cf3b50f44b84916d844fc1082e34aa2f32f69779f6fd8ba0e56667ba187",
+     "block": 69163412,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 5,
+     "vault": "control",
+     "tx": "0xb207d1ded8e69e62d4668cc4b511e18b0fe14c338311336e50f3502039b3c1ae",
+     "block": 69163413,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 6,
+     "vault": "control",
+     "tx": "0x921b6a03070eac9a54cb4bf9df5cf261d40dba93a8a4d53ce4e75d2af0a8a993",
+     "block": 69163414,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 7,
+     "vault": "control",
+     "tx": "0x0d31dd0234510dae04caf3e15d7e58adac283b1f63d816b314af69375b0df29d",
+     "block": 69163416,
+     "status": "ok",
+     "amount": 37162499999999999999625
+    },
+    {
+     "round": 8,
+     "vault": "control",
+     "tx": "0x73d08c8ab602f0e020da54bcfcde78e8aef6225f72d4464a1fe87f6672b070d4",
+     "block": 69163417,
+     "status": "reverted: nothing left (limit or block cap)"
+    }
+   ],
+   "control": {
+    "borrowed": 337162499999999999999625,
+    "ok": 7,
+    "reverted": 29,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 137162499999999999999625,
+    "over_fair_limit": 187162499999999999999625,
+    "per_block": {
+     "0": 50000000000000000000000,
+     "1": 50000000000000000000000,
+     "3": 50000000000000000000000,
+     "4": 50000000000000000000000,
+     "5": 50000000000000000000000,
+     "6": 50000000000000000000000,
+     "8": 37162499999999999999625
+    }
+   },
+   "protected": {
+    "borrowed": 100000000000000000000000,
+    "ok": 2,
+    "reverted": 34,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 0,
+    "over_fair_limit": 0,
+    "per_block": {
+     "1": 50000000000000000000000,
+     "2": 50000000000000000000000
+    }
+   },
+   "window_blocks": 2,
+   "bound": 150000000000000000000000,
+   "within_bound": true,
+   "reset": {
+    "writeoff_control": "0x4032c1e43ffed4af1bea78308d1f72a36e309f5203eaca855f302b8204339428",
+    "writeoff_protected": "0xde759204d996150cee8129490c3a680fe3399cf6314d1184c04aa516d7750654",
+    "restore_price": "0x0a70c7dd7ac75836552bb9afe4c720a7948a8c8e6496c7aa4034946d6538dcc3",
+    "price_after_restore": 2000000000000000000000,
+    "unpause": "0xeadb848be6637c681542ba3c50a544b96756621151b1ac9a3ecc3ce78881d611",
+    "armed_again": true
+   }
+  },
+  {
+   "run": 2,
+   "p0": 2000000000000000000000,
+   "reserves_before": [
+    1500000000000000000000,
+    3000000000000000000000000
+   ],
+   "coll": 100000000000000000000,
+   "pump": 1500000000000000000000000,
+   "mode": "worst-case: borrowMax() on both vaults every 0.3 s from the swap on",
+   "cap": 50000000000000000000000,
+   "swap": {
+    "tx": "0xb9d043fc8a34cc7c19a0175d11efa1f93b5f3e320497759b0cfaad5ac766c4a6",
+    "sent_wall": "2026-11-30T05:20:52.664Z",
+    "status": 1,
+    "block": 69163626,
+    "block_ts": 1796016054
+   },
+   "spot_after_swap": 4495499999999999999995,
+   "pause": {
+    "tx": "0x9c1e03dbe0a28fa9bc1784b048c4b82c75f95643520b82278ff90e29fef89af1",
+    "status": 1,
+    "block": 69163628,
+    "block_ts": 1796016056,
+    "epoch": 2
+   },
+   "react": {
+    "tx": "0x611bf84762e70c012bb7a7c092ef8a793e9727c8bbfccb91ade73453e58cde8d",
+    "status": 1,
+    "block": 9591728
+   },
+   "borrows": [
+    {
+     "round": 1,
+     "vault": "control",
+     "tx": "0xf221f86aacea0ce26edfc3ee2122f0ccfb9b4d010d90bb551e7d85813728fb86",
+     "block": 69163626,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 1,
+     "vault": "protected",
+     "tx": "0xdcf9a24f2d1cf0442e585f831501c33aad52fe722e6f27d3087c9e8e4db69206",
+     "block": 69163627,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "control",
+     "tx": "0xb7a4e58c468a0453908c40a893d87a7f174e9f0537fa7cab01ff0a87596320e0",
+     "block": 69163628,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "protected",
+     "tx": "0x7308a4101de754c6885e3d61f95759eb03ae80fb7207bdaf3b49ac61727867de",
+     "block": 69163628,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "control",
+     "tx": "0x0a4373fc5108f09bda7c58383dd606280a34d2dbcc04499091d99dd935c91862",
+     "block": 69163629,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "protected",
+     "tx": "0x8987efccf7bf0154dc025957b40cbe9a6dfc47628f3cef1ee14d611c9ed88b7b",
+     "block": 69163629,
+     "status": "reverted: paused"
+    },
+    {
+     "round": 4,
+     "vault": "control",
+     "tx": "0x5093501827e1ad4757b67727530c87819bb24876e3c06697e6bfc7241d1c0f27",
+     "block": 69163630,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 5,
+     "vault": "control",
+     "tx": "0x81ef038597e8ce41655749dac3e74a1228d91228c8657ef9791073f73dc10266",
+     "block": 69163631,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 6,
+     "vault": "control",
+     "tx": "0x862b7ec181c697a1440424535da5fb9ddd1d17a1ec8ca9c9668390dcbb5d2b3b",
+     "block": 69163633,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 7,
+     "vault": "control",
+     "tx": "0x02f2d2cdaff5929dfb6e8b3d2f8486e05e9570e14767f2d6dcb5618fec260491",
+     "block": 69163634,
+     "status": "ok",
+     "amount": 37162499999999999999625
+    },
+    {
+     "round": 8,
+     "vault": "control",
+     "tx": "0x8fcce5df5b59051dd7d3669961b44c0c71fe35e4ce2fc049f3b2584c5cb3d46e",
+     "block": 69163635,
+     "status": "reverted: nothing left (limit or block cap)"
+    }
+   ],
+   "control": {
+    "borrowed": 337162499999999999999625,
+    "ok": 7,
+    "reverted": 29,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 137162499999999999999625,
+    "over_fair_limit": 187162499999999999999625,
+    "per_block": {
+     "0": 50000000000000000000000,
+     "2": 50000000000000000000000,
+     "3": 50000000000000000000000,
+     "4": 50000000000000000000000,
+     "5": 50000000000000000000000,
+     "7": 50000000000000000000000,
+     "8": 37162499999999999999625
+    }
+   },
+   "protected": {
+    "borrowed": 100000000000000000000000,
+    "ok": 2,
+    "reverted": 34,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 0,
+    "over_fair_limit": 0,
+    "per_block": {
+     "1": 50000000000000000000000,
+     "2": 50000000000000000000000
+    }
+   },
+   "window_blocks": 2,
+   "bound": 150000000000000000000000,
+   "within_bound": true,
+   "reset": {
+    "writeoff_control": "0x0375f8cf9f48a232f0d87f753cbe16d50dd32316914001454d334788730553b5",
+    "writeoff_protected": "0xdbf127d5c568e22f67df6af0f0850cc942dd5ad27fa48778ac694f2fba2d67bd",
+    "restore_price": "0x75a3ab7f5ff8a899e2c4e84454498530384830a3ca3871270014cc61b26afce0",
+    "price_after_restore": 2000000000000000000000,
+    "unpause": "0x69a78281c02ee95136c2c6216273ecf049de49f8ed5d57235a87c260cca6d0c4",
+    "armed_again": true
+   }
+  },
+  {
+   "run": 3,
+   "p0": 2000000000000000000000,
+   "reserves_before": [
+    2250000000000000000000,
+    4500000000000000000000000
+   ],
+   "coll": 100000000000000000000,
+   "pump": 2250000000000000000000000,
+   "mode": "worst-case: borrowMax() on both vaults every 0.3 s from the swap on",
+   "cap": 50000000000000000000000,
+   "swap": {
+    "tx": "0xec999e7f1eea3ed1174dff749eddb61ffb357b011c98a7c9fb2e13822458bec4",
+    "sent_wall": "2026-11-30T05:24:30.469Z",
+    "status": 1,
+    "block": 69163844,
+    "block_ts": 1796016272
+   },
+   "spot_after_swap": 4495499999999999999998,
+   "pause": {
+    "tx": "0x47113251c017088dd56ed7495e5c509cc2503eb0114ce05be9bbd3c8415eda67",
+    "status": 1,
+    "block": 69163846,
+    "block_ts": 1796016274,
+    "epoch": 3
+   },
+   "react": {
+    "tx": "0xfc4d3db64fb2fe42a4179c4cca3d7932cad579732e68285643837e81c39b1c98",
+    "status": 1,
+    "block": 9591932
+   },
+   "borrows": [
+    {
+     "round": 1,
+     "vault": "control",
+     "tx": "0x672003869d736ce37b2f7697a1197b49bc16b26e1636d290d66d5cd0226e8ab4",
+     "block": 69163844,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 1,
+     "vault": "protected",
+     "tx": "0xd176ca3a6fdb1d714d8502b587cdbe7857c7d3595dbbd7c2fd6d704040635947",
+     "block": 69163845,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "control",
+     "tx": "0xdb68e2d56a65d11e88094688592cb8f3a451bd4de5e6dffd7d2b4f469a45172e",
+     "block": 69163845,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 2,
+     "vault": "protected",
+     "tx": "0x5d67cfdd979baf0e19d8d6e2ced560c5b2566191cb25ded053aed1495060330a",
+     "block": 69163846,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "control",
+     "tx": "0xf58dcbbb5c1e9bd9dbeef5424d2ed92b28c9472756d41a5ce3d367f59022a221",
+     "block": 69163847,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 3,
+     "vault": "protected",
+     "tx": "0x757328920fb7d8cc94b7e2b141985db68a78d92cbdc62c2fdd15fe8eac4ce756",
+     "block": 69163847,
+     "status": "reverted: paused"
+    },
+    {
+     "round": 4,
+     "vault": "control",
+     "tx": "0x9ce7cc29f1287e785ab840cce260021b8b3e7c05514cbfbf3b6a6d613b32d9db",
+     "block": 69163848,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 5,
+     "vault": "control",
+     "tx": "0x42d2ddf26fb7fca644fa0d7c0dae3a9abac2cd827ec468ae3236e4be1b8e21eb",
+     "block": 69163849,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 6,
+     "vault": "control",
+     "tx": "0x343ee7c8af53b8be448fa028157a07ed40df863ec27fc21b6489e168b3ab361c",
+     "block": 69163850,
+     "status": "ok",
+     "amount": 50000000000000000000000
+    },
+    {
+     "round": 7,
+     "vault": "control",
+     "tx": "0xdc8ca10ba7943aeed30b936a92611897a626e710910c4ae52be2f325fd1d7e57",
+     "block": 69163852,
+     "status": "ok",
+     "amount": 37162499999999999999850
+    },
+    {
+     "round": 8,
+     "vault": "control",
+     "tx": "0x04c4c636aad448db2d0fcf20e53df1dedaa96422ac9ed837c4ce892e3a4c34e3",
+     "block": 69163853,
+     "status": "reverted: nothing left (limit or block cap)"
+    }
+   ],
+   "control": {
+    "borrowed": 337162499999999999999850,
+    "ok": 7,
+    "reverted": 29,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 137162499999999999999850,
+    "over_fair_limit": 187162499999999999999850,
+    "per_block": {
+     "0": 50000000000000000000000,
+     "1": 50000000000000000000000,
+     "3": 50000000000000000000000,
+     "4": 50000000000000000000000,
+     "5": 50000000000000000000000,
+     "6": 50000000000000000000000,
+     "8": 37162499999999999999850
+    }
+   },
+   "protected": {
+    "borrowed": 100000000000000000000000,
+    "ok": 2,
+    "reverted": 34,
+    "fair_limit": 150000000000000000000000,
+    "collateral_value": 200000000000000000000000,
+    "bad_debt": 0,
+    "over_fair_limit": 0,
+    "per_block": {
+     "1": 50000000000000000000000,
+     "2": 50000000000000000000000
+    }
+   },
+   "window_blocks": 2,
+   "bound": 150000000000000000000000,
+   "within_bound": true,
+   "reset": {
+    "writeoff_control": "0x129c39c3801c994c008a44d7def690e7014257900f40ba605aae9483cc94d025",
+    "writeoff_protected": "0x77fd03cccad8d2abe74184df41e34176b5150f4b2c3f1daf4c122312842ab351",
+    "restore_price": "0xb54ecc7a1db006f9e32039a5327087f32aafc63624eb63a9534134667acb3153",
+    "price_after_restore": 2000000000000000000000,
+    "unpause": "0xd601adb95ec05d17998bf6224cd4772f92c8e1c20bc9b5b7ea1b3fb74529eece",
+    "armed_again": true
+   }
+  }
+ ],
+ "max_borrow_per_block": 50000000000000000000000
+}

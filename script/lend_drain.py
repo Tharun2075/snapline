@@ -16,6 +16,11 @@ Per run (one attacker account, which is also the deployer and owner of both vaul
      addLiquidity(a0, 0), unpause the protected vault, wait until Snapline is ARMED again
 Loss per vault = borrowed - COLL * P0 (debt the collateral can never cover at the fair price).
 
+--worst (RateLimitedLendingVault pair, LENDCAP_* in .env): the worst-case attacker. No pacing and no sizing: right
+after the swap, borrowMax() on both vaults every --gap seconds (default 0.3 s, several per 1 s block), so each vault
+pays out the most it allows in the swap's own block and in every block after it. Records the outflow per block, the
+blocks from swap to pause, and checks protected outflow <= maxBorrowPerBlock * (pause block - swap block + 1).
+
 Env: SNAPLINE_ACCOUNT keystore (or PRIVATE_KEY), LEND_PAIR, LEND_CONTROL, LEND_VAULT, LEND_SNAPLINE,
      UNICHAIN_SEPOLIA_RPC, LASNA_RPC (latency.py also reads BASE_SEPOLIA_RPC).
 """
@@ -28,6 +33,7 @@ import time
 import latency as L  # same RPC and send helpers as drain.py
 
 E = os.environ
+CAP = 0
 PAIR, CTL, PROT, SNAP = E["LEND_PAIR"], E["LEND_CONTROL"], E["LEND_VAULT"], E["LEND_SNAPLINE"]
 WAD = 10**18
 UINT_MAX = 2**256 - 1
@@ -63,6 +69,27 @@ def debt(v, me):
     return L.call_u("uni", v, DEBT_OF + word(me))
 
 
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def outflow(rc, v):
+    """token1 paid out by vault v in this receipt (ERC20 Transfer from v)."""
+    return sum(int(lg["data"], 16) for lg in rc.get("logs", [])
+               if lg["topics"] and lg["topics"][0].startswith(TRANSFER) and lg["topics"][1][-40:].lower() == v[2:].lower())
+
+
+def compact(borrows):
+    """worst mode sends ~70 borrows per run: keep every successful one and the first revert of each kind per vault
+    (enough to prove the pause and the cap on chain); the counts stay in run[side]["ok"/"reverted"]."""
+    seen, out = set(), []
+    for b in borrows:
+        key = (b["vault"], b["status"])
+        if b["status"] == "ok" or key not in seen:
+            seen.add(key)
+            out.append({k: b[k] for k in ("round", "vault", "tx", "block", "status", "amount") if k in b})
+    return out
+
+
 def send_n(to, nonce, sig, *args, gas=200_000):
     """cast send --async with an explicit nonce and gas limit, so a tx that will revert still lands on chain."""
     out = L.subprocess.run(["cast", "send", "--async", "--rpc-url", L.RPC["uni"], *L.signer_args(),
@@ -71,6 +98,24 @@ def send_n(to, nonce, sig, *args, gas=200_000):
     # cast errors can echo the RPC URL (which may carry an API key): redact before it reaches logs or the json
     err = re.sub(r"https?://\S+", "<rpc>", out.stderr.strip())[-200:]
     return (out.stdout.strip().split()[-1], "") if out.returncode == 0 else ("", err)
+
+
+def mk_n(to, nonce, sig, *args, gas=200_000, gas_price=None):
+    """Sign offline (cast mktx) so the worst-case attacker can broadcast with no signing delay after the swap."""
+    out = L.subprocess.run(["cast", "mktx", "--rpc-url", L.RPC["uni"], *L.signer_args(), "--gas-limit", str(gas),
+                            "--gas-price", str(gas_price), "--priority-gas-price", str(gas_price // 2),
+                            "--nonce", str(nonce), to, sig, *[str(x) for x in args]], capture_output=True, text=True)
+    if out.returncode:
+        raise RuntimeError("mktx: " + re.sub(r"https?://\S+", "<rpc>", out.stderr.strip())[-200:])
+    return out.stdout.strip().split()[-1]
+
+
+def pub(raw):
+    try:
+        return L.rpc("uni", "eth_sendRawTransaction", [raw]), ""
+    except Exception as ex:  # noqa: BLE001 - a retried send can say "already known": keep its hash anyway
+        h = L.subprocess.run(["cast", "keccak", raw], capture_output=True, text=True).stdout.strip()
+        return h, re.sub(r"https?://\S+", "<rpc>", str(ex))[-200:]
 
 
 NONCE = {}
@@ -113,7 +158,11 @@ def one_run(k, a, me, t0, t1):
     r0, r1 = reserves()
     p0 = r1 * WAD // r0
     pump = r1 // 2
-    run.update(p0=p0, reserves_before=[r0, r1], coll=a.coll, chunk=a.chunk, pump=pump)
+    run.update(p0=p0, reserves_before=[r0, r1], coll=a.coll, pump=pump)
+    if a.worst:
+        run.update(mode="worst-case: borrowMax() on both vaults every %.1f s from the swap on" % a.gap, cap=CAP)
+    else:
+        run.update(chunk=a.chunk)
 
     # setup (not part of the attack window): collateral in both vaults, swap input minted and approved
     tx(t0, "mint(address,uint256)", me, 2 * a.coll)
@@ -123,14 +172,27 @@ def one_run(k, a, me, t0, t1):
     tx(t1, "mint(address,uint256)", me, pump)
     tx(t1, "approve(address,uint256)", PAIR, pump)
 
+    if a.worst:  # pre-sign the swap and every borrowMax(), so after the swap nothing waits on keystore decryption
+        gp = 3 * int(L.rpc("uni", "eth_gasPrice", []), 16) + 10**6
+        raw_sw = mk_n(PAIR, next_nonce(me), "swapExactIn(bool,uint256,address)", "false", pump, me, gas_price=gp)
+        raws = [(i, name, mk_n(v, next_nonce(me), "borrowMax()", gas_price=gp))
+                for i in range(a.rounds) for name, v in (("control", CTL), ("protected", PROT))]
     uni_from, lasna_from = L.head("uni"), L.head("lasna")
     t_swap = time.time()
-    sw, err = send_n(PAIR, next_nonce(me), "swapExactIn(bool,uint256,address)", "false", pump, me)
+    if a.worst:
+        sw, err = pub(raw_sw)
+    else:
+        sw, err = send_n(PAIR, next_nonce(me), "swapExactIn(bool,uint256,address)", "false", pump, me)
     if not sw:
         raise RuntimeError(f"swap not sent: {err}")
     run["swap"] = {"tx": sw, "sent_wall": L.iso(t_swap)}
     borrows = []
-    for i in range(a.rounds):
+    for i, name, raw in (raws if a.worst else []):
+        h, err = pub(raw)
+        borrows.append({"round": i + 1, "vault": name, "sent_wall": L.iso(time.time()), "tx": h, "err": err})
+        if name == "protected":
+            time.sleep(a.gap)
+    for i in range(0 if a.worst else a.rounds):
         for name, v in (("control", CTL), ("protected", PROT)):
             n = next_nonce(me)
             h, err = send_n(v, n, "borrow(uint256)", a.chunk)
@@ -164,11 +226,12 @@ def one_run(k, a, me, t0, t1):
         b.update(block=int(rc["blockNumber"], 16), block_ts=L.block_ts("uni", rc["blockNumber"]))
         if rc["status"] == "0x1":
             b["status"] = "ok"
+            b["amount"] = outflow(rc, CTL if b["vault"] == "control" else PROT)
         elif b["vault"] == "protected" and b["block"] >= pause_block:
             b["status"] = "reverted: paused"
         else:
-            b["status"] = "reverted: over limit"
-    run["borrows"] = borrows
+            b["status"] = "reverted: over limit" if not a.worst else "reverted: nothing left (limit or block cap)"
+    run["borrows"] = compact(borrows) if a.worst else borrows
 
     fair = a.coll * p0 // WAD
     for name, v in (("control", CTL), ("protected", PROT)):
@@ -177,6 +240,17 @@ def one_run(k, a, me, t0, t1):
                      "reverted": sum(1 for b in borrows if b["vault"] == name and b["status"].startswith("rev")),
                      "fair_limit": fair * 7500 // 10_000, "collateral_value": fair, "bad_debt": max(d - fair, 0),
                      "over_fair_limit": max(d - fair * 7500 // 10_000, 0)}
+        if a.worst:
+            per = {}
+            for b in borrows:
+                if b["vault"] == name and b.get("amount"):
+                    per[b["block"]] = per.get(b["block"], 0) + b["amount"]
+            run[name]["per_block"] = {str(k - run["swap"]["block"]): x for k, x in sorted(per.items())}
+    if a.worst and "pause" in run:
+        w = run["pause"]["block"] - run["swap"]["block"]
+        run["window_blocks"] = w
+        run["bound"] = CAP * (w + 1)
+        run["within_bound"] = run["protected"]["borrowed"] <= run["bound"]
 
     # reset for the next run
     reset = {"writeoff_control": tx(CTL, "writeOff(address)", me), "writeoff_protected": tx(PROT, "writeOff(address)", me)}
@@ -206,9 +280,21 @@ def main():
     ap.add_argument("--rounds", type=int, default=36)
     ap.add_argument("--chunk", type=int, default=10_000 * WAD)
     ap.add_argument("--coll", type=int, default=100 * WAD)
-    ap.add_argument("--gap", type=float, default=1.0)
-    ap.add_argument("--out", default="deployments/lending-demo.json")
+    ap.add_argument("--gap", type=float, default=None, help="seconds between rounds (1.0, or 0.3 with --worst)")
+    ap.add_argument("--worst", action="store_true", help="worst-case attacker: borrowMax() on capped vaults")
+    ap.add_argument("--out", default=None, help="default runs/lending-{demo,worstcase}.json")
     a = ap.parse_args()
+    if a.gap is None:
+        a.gap = 0.3 if a.worst else 1.0
+    if a.out is None:
+        a.out = "runs/lending-%s.json" % ("worstcase" if a.worst else "demo")
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    global CAP
+    if a.worst:
+        CAP = L.call_u("uni", PROT, "0x" + L.subprocess.run(["cast", "sig", "maxBorrowPerBlock()"],
+                                                             capture_output=True, text=True).stdout.strip()[2:])
+        assert CAP == L.call_u("uni", CTL, "0x" + L.subprocess.run(
+            ["cast", "sig", "maxBorrowPerBlock()"], capture_output=True, text=True).stdout.strip()[2:])
     global ME
     me = ME = L.subprocess.run(["cast", "wallet", "address", *L.signer_args()],
                                capture_output=True, text=True).stdout.strip()
@@ -216,6 +302,8 @@ def main():
     rec = {"chain": "Unichain Sepolia (1301)", "snapline_chain": "Reactive Lasna", "attacker": me, "pair": PAIR,
            "token0": t0, "token1": t1, "control_vault": CTL, "protected_vault": PROT, "snapline": SNAP,
            "ltv_bps": 7500, "runs": []}
+    if a.worst:
+        rec["max_borrow_per_block"] = CAP
     if os.path.exists(a.out):
         rec["runs"] = json.load(open(a.out)).get("runs", [])
     for _ in range(a.runs):
@@ -226,7 +314,8 @@ def main():
         c, p = run["control"], run["protected"]
         print(f"run {k}: control borrowed {c['borrowed'] / WAD:.0f} (bad debt {c['bad_debt'] / WAD:.0f}); "
               f"protected borrowed {p['borrowed'] / WAD:.0f} (bad debt {p['bad_debt'] / WAD:.0f}); "
-              f"pause {run.get('pause', {}).get('tx', 'none')}; armed again {run['reset']['armed_again']}",
+              f"pause {run.get('pause', {}).get('tx', 'none')} window {run.get('window_blocks')} blocks "
+              f"bound {run.get('bound', 0) / WAD:.0f}; armed again {run['reset']['armed_again']}",
               flush=True)
         if not run["reset"]["armed_again"]:
             print("Snapline not ARMED after reset; stopping", flush=True)
