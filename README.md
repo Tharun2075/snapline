@@ -3,7 +3,7 @@
 **Demo video (2:36):** https://youtu.be/iBYbAQhViaQ
 
 **Snapline cuts price-manipulation drains short.** It is for lending and vault protocols whose collateral price comes from a pool: when a swap moves that pool too far, Snapline pauses the vault on another chain a median **2 s** later (chain clock, 23 live loops), with no off-chain bot or hot key to keep alive.
-The loss it avoids is the multi-step drain that runs for minutes or hours after the price moves: Harvest was drained over about 8 minutes and Nomad over about 8 hours; Moonwell saw its mispriced oracle within minutes but liquidations ran on through a 5-day timelock and left $1.78M of bad debt; Euler disabled its vulnerable module the day after a $197M loss.
+The loss it avoids is the multi-step drain that runs for minutes after the price moves: Harvest was drained over about 8 minutes of repeated pool-price swings, and Moonwell saw its mispriced oracle within minutes but liquidations ran on through a 5-day timelock and left $1.78M of bad debt. Slow response is common in other hacks too (Nomad was drained over about 8 hours, Euler shut its module the day after a $197M loss), but those were not pool-price attacks and Snapline would not have seen them.
 In our live drain demo, the same attack took 100 of 100 tokens from an unprotected vault and 0 from the Snapline vault. Sources and limits below; Snapline does **not** stop single-transaction flash-loan attacks.
 
 Reactive Network, Track 1 ("Every Second Counts"). Base Sepolia pool -> Reactive Lasna -> Unichain Sepolia vault. Snapline is not a stop-loss: it holds no user funds, makes no trades and can only call `pause()`. Only a human can unpause the vault.
@@ -209,7 +209,7 @@ Snapline can only pause. It has no way to unpause.
 ## Why it matters
 
 - Theft from crypto platforms was $2.2B in 2024 and $3.4B in 2025 (Chainalysis). Price manipulation is now about 1 in 8 hacks, up from 1 in 17 in 2022 (TRM Labs). Sources: [Help Net Security](https://www.helpnetsecurity.com/2024/12/19/cryptocurrency-hackers-stole-2-2-billion-from-platforms-in-2024/), [The Block](https://www.theblock.co/news/regulation/2025-12-18-crypto-hack-2025-chainalysis-382477), [Crypto Briefing](https://cryptobriefing.com/trm-labs-record-price-manipulation-exploits-2026/).
-- Many drains are not one transaction. Nomad was drained over about 8 hours by 300+ addresses, and Harvest over about 8 minutes. Sources: [Coinbase](https://www.coinbase.com/blog/nomad-bridge-incident-analysis), [CoinJournal](https://coinjournal.net/news/harvest-finance-admit-engineering-error-led-to-24m-theft).
+- Many drains are not one transaction. Harvest, a pool-price attack, was drained over about 8 minutes. Nomad, a bridge bug that Snapline would not see, was drained over about 8 hours by 300+ addresses. Sources: [Coinbase](https://www.coinbase.com/blog/nomad-bridge-incident-analysis), [CoinJournal](https://coinjournal.net/news/harvest-finance-admit-engineering-error-led-to-24m-theft).
 - Detection is often fast, but the response is slow:
   - Moonwell spotted a mispriced cbETH oracle within minutes. Liquidations still ran through a 5-day timelock and left $1.78M of bad debt.
   - Euler disabled its vulnerable module the day after a $197M loss.
@@ -241,13 +241,16 @@ Testnet faucets:
 Then run the targets in this order:
 
 ```sh
+git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
+# (already cloned without --recursive? run: git submodule update --init --recursive)
 make build
-make test               # 36 tests, offline
+make test               # 41 tests, offline
 make deploy-origin      # tokens + MockPair + liquidity on Base Sepolia -> set PAIR_ADDRESS
 make deploy-reactive    # Snapline on Lasna (funded with lREACT)       -> set SNAPLINE_ADDRESS
 make deploy-dest        # svUSD + ProtectedVault on Unichain Sepolia   -> set VAULT_ADDRESS
 make set-vault          # wires the feedback subscriptions (once)
-make attack             # one big swap on the pool; the vault pauses a few seconds later
+make attack             # 1st swap Snapline sees only sets its reference price (see Honest limits)
+make attack             # 2nd big swap trips: the vault pauses a few seconds later
 make status             # read-only: reserves, Snapline state/epoch, vault paused()
 make debt-guard         # Lasna gas debt; calls coverDebt() only if it is non-zero
 make latency LOOPS=20   # live latency loops (sends testnet txs; debt guard before each loop)
@@ -259,24 +262,26 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tests
 
-`forge test` runs 36 tests in 3 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
+`forge test` runs 41 tests in 4 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
 
 - [test/FaultScenarios.t.sol](test/FaultScenarios.t.sol), 17 tests: trips, retries, duplicate and stale epochs, feedback and re-arm, retire.
 - [test/AccessControl.t.sol](test/AccessControl.t.sol), 12 tests: spoofed callbacks, owner-only functions.
 - [test/NoRevertFuzz.t.sol](test/NoRevertFuzz.t.sol), 7 fuzz tests: `react()` never reverts on random logs, reserves, vault events or event sequences, in any state.
+- [test/KeeperVault.t.sol](test/KeeperVault.t.sol), 5 tests: the keeper-comparison vault used in the benchmark.
 
 The tests named for the judging points:
 - spoofed caller: `testFuzz_T10_DirectCallReverts`, `testFuzz_T10_ForeignReactiveContractReverts` (AccessControl)
 - duplicate callback: `test_T6c_DuplicateBeforeFeedbackIsNoOp`, plus `test_T6d_StaleEpochAfterUnpauseIsNoOp` (FaultScenarios)
 - `react()` never reverts: `testFuzz_T8_RandomLogNeverReverts`, `testFuzz_T8_SequencesNeverRevertAndStayBounded` (NoRevertFuzz)
 
-Clean clone (commit 2e2d540: `git clone`, `git submodule update --init --recursive`, `forge test`), 2026-11-30:
+Clean clone (commit a835456: `git clone --recursive https://github.com/Tharun2075/snapline`, `forge test`), 2026-11-30:
 
 ```text
+Ran 5 tests for test/KeeperVault.t.sol:KeeperVaultTest
 Ran 12 tests for test/AccessControl.t.sol:AccessControlTest
 Ran 17 tests for test/FaultScenarios.t.sol:FaultScenariosTest
 Ran 7 tests for test/NoRevertFuzz.t.sol:NoRevertFuzzTest
-Ran 3 test suites in 95.37ms (198.27ms CPU time): 36 tests passed, 0 failed, 0 skipped (36 total tests)
+Ran 4 test suites in 90.37ms (305.70ms CPU time): 41 tests passed, 0 failed, 0 skipped (41 total tests)
 ```
 
 ## Licence
