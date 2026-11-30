@@ -105,7 +105,7 @@ p95 is nearest-rank (the 22nd of 23 values). Raw rows are in [deployments/latenc
 - Block timestamps are whole seconds, and the three sequencers' clocks are skewed (Lasna is often stamped 1 s before Base). Read chain-clock numbers as ±1-2 s.
 - The wall clock includes 0.25-0.4 s of polling and RPC lag, so it is an upper bound.
 
-Full write-up: [deployments/LATENCY.md](deployments/LATENCY.md).
+Full write-up: [deployments/LATENCY.md](deployments/LATENCY.md). Explorer count (150 `react()` runs, 150 SUCCESS, 0 failed): [Snapline on Reactscan](deployments/LATENCY.md#snapline-on-reactscan).
 
 ## Drain demo: with and without Snapline
 
