@@ -62,6 +62,16 @@ Concurrent race, loss in svUSD (10 of 100 per round from all three vaults at onc
 
 CI: bootstrap of the mean, 10 000 resamples.
 
+**Many pools: cost per covered pool (measured, read-only).** A keeper watching N pools on Base Sepolia (0.2 s blocks), 30 checks per row (17 for 100 per-pool), 0 RPC errors; Snapline gas from every Lasna react() receipt. Requests/day and REACT/day are computed from these. Data: [deployments/coverage-scale.json](deployments/coverage-scale.json), method in [KEEPER-BASELINE.md](deployments/KEEPER-BASELINE.md) section 4.
+
+| Guard, N pools | s between looks at a pool | off-chain requests/day | gas |
+|---|---|---|---|
+| keeper, one call per pool, 10 / 100 | 2.83 / 23.91 | 335,356 / 364,953 | 0 until it pauses |
+| keeper, Multicall3, 10 / 100 | 0.72 / 0.79 | 239,004 / 217,907 | 0 until it pauses |
+| Snapline, per pool | every Sync | 0 | ~93,385 per Sync (~0.0093 REACT at 100 gwei) |
+
+The batched keeper wins on running cost: one request covers 100 pools and its reads are free, while Snapline pays per Sync (about 0.93 REACT/day for a pool with 100 Syncs a day). Snapline's edge is coverage without infrastructure: every Sync of every pool is checked, while even the batched keeper read only 30 of 117 blocks at 100 pools, and there is no server, RPC quota or hot key to keep alive.
+
 Deposit-vault demo (one run): the attacker took 100 of 100 svUSD from the control vault and 0 from the Snapline vault, paused 2 s after the swap. Every tx: [deployments/DRAIN-DEMO.md](deployments/DRAIN-DEMO.md).
 
 ## Real incidents: would Snapline have fired?
@@ -76,7 +86,7 @@ Estimates. Snapline only helps when the drain runs over several blocks and moves
 
 ## Proof of loop (v2, current)
 
-Seeded v2 deployment, 2026-11-30. Loop 1 is the **first swap after deploy**, and it already tripped, because the deploy seeded the reference price. The first 10 of the 22 loops; all 22 paused the vault:
+Seeded v2 deployment, 2026-11-30. Loop 1 is the **first swap after deploy**, and it already tripped, because the deploy seeded the reference price. The first 5 of the 22 loops; all 22 paused the vault:
 
 | loop | swap (Base Sepolia) | `react()` (Lasna) | epoch | `pause()` (Unichain Sepolia) | chain s | wall s |
 |---|---|---|---|---|---|---|
@@ -85,11 +95,6 @@ Seeded v2 deployment, 2026-11-30. Loop 1 is the **first swap after deploy**, and
 | 3 | [0xe4a2…2cf8](https://sepolia.basescan.org/tx/0xe4a2592d755f61e7044b4544f00d38f5b80ca858f2d62a2dc4119c1f197a2cf8) | [0x5c93…9c84](https://lasna.reactscan.net/tx/0x5c934c35283e446a3ecc0b9d825477c3ed7244bd29aa208c0b7c876b8e7c9c84) | 3 | [0xd410…1b66](https://sepolia.uniscan.xyz/tx/0xd410010cde31aeb0f289d015a0623e39fc349edcc78de5469050d3b1bbab1b66) | 2 | 3.67 |
 | 4 | [0x3004…9e25](https://sepolia.basescan.org/tx/0x30047864083fdeb51fd8d7fb33c0136d7fee3ad7675d71a282c3873222ed9e25) | [0x4d12…c9b2](https://lasna.reactscan.net/tx/0x4d1272894f621d4ca089d2840e18b4f6d91460121245e60cb57335c575e2c9b2) | 4 | [0x803b…e08a](https://sepolia.uniscan.xyz/tx/0x803b665d8c317d911feab12717cde39c05f713fe296c7dcad946cccbcaebe08a) | 2 | 5.54 |
 | 5 | [0x7986…35bb](https://sepolia.basescan.org/tx/0x7986a2b50cd214c9adc375cd4e1b83d54ea469ae0b2d55256d3e8cae1835a3bb) | [0x311b…1fe7](https://lasna.reactscan.net/tx/0x311b007fc1acdb6be635bd8ff2bf974a7b3bcb0effddf27cdbc5b5040c7e1fe7) | 5 | [0xfc26…0ed8](https://sepolia.uniscan.xyz/tx/0xfc26abb8a666ddac688c395b64248c71169078a19d02c5d211c35aaf58690ed8) | 3 | 5.43 |
-| 6 | [0xd40f…916c](https://sepolia.basescan.org/tx/0xd40ffe102fb14cb049d1a6a85b403e219a67cc763aa0f628be1f6f7f69f4916c) | [0xdf9e…fba8](https://lasna.reactscan.net/tx/0xdf9e7072e40271fcc2e4eae67e1b180f9852d6b319ccaddfa4125bd44586fba8) | 6 | [0x7e16…f325](https://sepolia.uniscan.xyz/tx/0x7e163a0c63152ede23e924ac36da09329f7f2cb6009349e5e386fc094a59f325) | 2 | 4.60 |
-| 7 | [0x06ad…0797](https://sepolia.basescan.org/tx/0x06ad931069214948d0fdba466ee1aba5bb51aaa4efd7dc4311f4e6180d550797) | [0x4629…b8e4](https://lasna.reactscan.net/tx/0x46292eab9bec22062bf6de12b2c496d09e5fd16e0a69c87165ac43865c83b8e4) | 7 | [0x73ac…8a37](https://sepolia.uniscan.xyz/tx/0x73ac0285f76ba3c37bf8ee2e254864703ffd548086f7a88be56736be6ca48a37) | 3 | 6.14 |
-| 8 | [0x2d31…867f](https://sepolia.basescan.org/tx/0x2d3185c3b47f089c134651c10eaef8daab29aeb8956f9395dacaf3f5148f867f) | [0xc283…456e](https://lasna.reactscan.net/tx/0xc283fef460894b1ba428fb4f7a4242f61c6a887ff66fa4891ec34b305500456e) | 8 | [0xf097…2792](https://sepolia.uniscan.xyz/tx/0xf09708d447e345c1f343671d7e28f5c643e6c2432cb67a86b5512b96aeb22792) | 2 | 4.45 |
-| 9 | [0x61d9…61a5](https://sepolia.basescan.org/tx/0x61d94cede84048226c8763b638bfa2870816008c5bdccef2655a964e840861a5) | [0x3d75…ad63](https://lasna.reactscan.net/tx/0x3d75116a602afec6f017a6322a158dc80070818bed2896e9d1205c7114faad63) | 9 | [0x8c30…3226](https://sepolia.uniscan.xyz/tx/0x8c307191e13424f089ec77f46e8927fcbdf51c1b742aac56e2c3a0e5a2453226) | 3 | 5.36 |
-| 10 | [0x153c…f9fc](https://sepolia.basescan.org/tx/0x153cf1bb2061e50bb5605a1b2a63780b75ead4ccba589e80fec148bfc792f9fa) | [0x67ca…b2a3](https://lasna.reactscan.net/tx/0x67ca2f4941719b3466729b5b026253611717778bfde2e6daa13036a58940b2a3) | 10 | [0x1a6c…079b](https://sepolia.uniscan.xyz/tx/0x1a6c0ca6015e56e27cb25a00597b239883536424ebb5e20fcbf09ad66cad079b) | 3 | 6.21 |
 
 All 22 loops (13 at 2 s, 9 at 3 s): chain clock (pause block time minus swap block time) min 2 / median **2** / p95 3 / max 3 s; wall clock (swap sent until the pause log is seen) 3.67 / 5.15 / 6.14 / 6.21 s.
 
@@ -188,7 +193,7 @@ You need Foundry and Python 3. Copy `.env.example` to `.env`, use a testnet key 
 
 ```sh
 git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
-make build && make test # 61 tests, offline
+make test               # fetches lib/ if empty, then 61 offline tests
 make deploy-origin      # MockPair on Base Sepolia      -> PAIR_ADDRESS
 make deploy-reactive    # Snapline on Lasna, seeded     -> SNAPLINE_ADDRESS
 make deploy-dest        # ProtectedVault on Unichain    -> VAULT_ADDRESS

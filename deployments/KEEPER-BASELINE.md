@@ -96,6 +96,34 @@ docs home). I could not quote one, so this file makes no claim about how often h
 not re-opened by me: Gelato automate-sdk on npm ("60s time interval trigger as default if undefined", also a per-block trigger);
 Chainlink docs say upkeeps are simulated "frequently" with no number; OpenZeppelin Monitor uses a per-network cron_schedule.
 
+## 4. Many pools: cost per covered pool
+Raw data: [coverage-scale.json](coverage-scale.json), made by [script/coverage_bench.py](../script/coverage_bench.py) (read-only, no txs).
+Keeper side, **measured** on Base Sepolia 2026-11-30 05:55-06:11 UTC: a keeper watching N pools polls the head every 250 ms and on each
+new block reads `getReserves()` of all N, either one `eth_call` per pool (as keeper.py does) or one Multicall3 call. 30 checks per row
+(17 for N=100 per-pool, 400 s cap), 0 RPC errors. Base Sepolia blocks are 0.2 s (measured), so no keeper here reads every block.
+
+| N pools | keeper mode | requests per check | check time median (p95) s | s between checks per pool | requests/day (computed) |
+|---|---|---|---|---|---|
+| 1 | per-pool | 1 | 0.22 (0.27) | 0.72 | 240,669 |
+| 10 | per-pool | 10 | 2.32 (2.52) | 2.83 | 335,356 |
+| 50 | per-pool | 50 | 11.67 (12.05) | 12.18 | 361,922 |
+| 100 | per-pool | 100 | 23.41 (23.96) | 23.91 | 364,953 |
+| 10 | multicall | 1 | 0.22 (0.32) | 0.72 | 239,004 |
+| 100 | multicall | 1 | 0.28 (0.63) | 0.79 | 217,907 |
+
+Snapline side, **measured** from Lasna receipts of every react() run in the full export (v1, v2, lending; 0 receipts missing): median gas
+93,385 when a Sync does not trip and 130,266 when it trips (median of the three instance medians); Lasna gas price 100 gwei at read time.
+**Computed** from that: about 0.0093 REACT per Sync per pool on Lasna, so a pool with 100 Syncs a day costs about 0.93 REACT/day and one with
+10,000 Syncs a day about 93 REACT/day. A quiet pool costs about 0. Reactive mainnet gas price was not measured.
+
+What this shows:
+- **Where the keeper wins:** with Multicall3 one request per check covers 100 pools as fast as 1 (0.79 s between checks), its reads cost no
+  gas, and it pays gas only when it pauses. On running cost per pool a batched keeper beats Snapline on any busy pool.
+- **Where Snapline wins:** a per-pool keeper like ours goes stale linearly (24 s between looks at 100 pools); even the batched keeper reads
+  about 1 block in 4 (87 of 117 blocks skipped per 30 checks at N=100), so a move that comes and goes between its looks is never seen.
+  Snapline runs react() on every Sync of every pool, needs no server, no RPC quota (about 218,000 to 365,000 requests a day for the keeper)
+  and no hot key, and its cost follows events, not time.
+
 ## Honest reading
 - A self-run keeper that checks every block is about as fast as Snapline here: chain median 3 s vs 2 s, within about one Unichain block.
   In the race over 23 runs it lost a mean 22.2 svUSD (95% CI 18.7 to 25.7) vs Snapline's 20.0; Snapline lost less in 12 runs, the
@@ -107,5 +135,7 @@ Chainlink docs say upkeeps are simulated "frequently" with no number; OpenZeppel
   - no single operator: if our keeper machine or its RPC is down, nothing pauses; Snapline runs on the Reactive network;
   - on-chain audit trail: each Snapline pause has a Lasna reactive tx tied to the origin event; the keeper's decision lives in local logs only.
 - Keeper down (section below): with the keeper process stopped, its vault lost 100 of 100 like the unprotected one; Snapline still lost 20.
+- Many pools (section 4): a batched keeper covers 100 pools for one RPC request per check and no gas, cheaper than Snapline's
+  ~0.0093 REACT per Sync on a busy pool; Snapline's edge there is every Sync checked with no server, key or RPC quota, not cost.
 - Not tested here: RPC outage, gas spikes or Lasna congestion. Snapline depends on Lasna debt staying covered
   (debt was 0 in all 33 checks during these runs).

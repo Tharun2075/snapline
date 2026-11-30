@@ -1,0 +1,231 @@
+{
+ "what": "Cost of covering N pools: keeper RPC load measured live on Base Sepolia (read-only), Snapline react() gas measured from Lasna receipts. 'computed_*' fields are arithmetic on the measured numbers.",
+ "base_sepolia_block_time_s": 0.2,
+ "base_sepolia_block_time_note": "measured: 100,000 blocks spanned 20,000 s of timestamps on 2026-11-30",
+ "keeper_load": [
+  {
+   "pools": 1,
+   "mode": "per-pool",
+   "blocks": 30,
+   "check_requests": 30,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 1.0,
+   "check_s_median": 0.22,
+   "check_s_p95": 0.271,
+   "head_blocks_skipped": 77,
+   "s_between_checks": 0.718,
+   "on_time_pct": 100.0,
+   "read_at_utc": "2026-11-30T05:55:32Z",
+   "elapsed_s": 21.5,
+   "computed_rpc_requests_per_day": 240669,
+   "computed_rpc_requests_per_pool_day": 240669
+  },
+  {
+   "pools": 1,
+   "mode": "multicall",
+   "blocks": 30,
+   "check_requests": 30,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 1.0,
+   "check_s_median": 0.221,
+   "check_s_p95": 0.283,
+   "head_blocks_skipped": 76,
+   "s_between_checks": 0.714,
+   "on_time_pct": 100.0,
+   "read_at_utc": "2026-11-30T05:55:54Z",
+   "elapsed_s": 21.4,
+   "computed_rpc_requests_per_day": 242017,
+   "computed_rpc_requests_per_pool_day": 242017
+  },
+  {
+   "pools": 10,
+   "mode": "per-pool",
+   "blocks": 30,
+   "check_requests": 300,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 10.0,
+   "check_s_median": 2.319,
+   "check_s_p95": 2.515,
+   "head_blocks_skipped": 384,
+   "s_between_checks": 2.834,
+   "on_time_pct": 0.0,
+   "read_at_utc": "2026-11-30T05:57:19Z",
+   "elapsed_s": 85.0,
+   "computed_rpc_requests_per_day": 335356,
+   "computed_rpc_requests_per_pool_day": 33536
+  },
+  {
+   "pools": 10,
+   "mode": "multicall",
+   "blocks": 30,
+   "check_requests": 30,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 1.0,
+   "check_s_median": 0.222,
+   "check_s_p95": 0.315,
+   "head_blocks_skipped": 77,
+   "s_between_checks": 0.723,
+   "on_time_pct": 100.0,
+   "read_at_utc": "2026-11-30T05:57:41Z",
+   "elapsed_s": 21.7,
+   "computed_rpc_requests_per_day": 239004,
+   "computed_rpc_requests_per_pool_day": 23900
+  },
+  {
+   "pools": 50,
+   "mode": "per-pool",
+   "blocks": 30,
+   "check_requests": 1500,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 50.0,
+   "check_s_median": 11.666,
+   "check_s_p95": 12.053,
+   "head_blocks_skipped": 1735,
+   "s_between_checks": 12.175,
+   "on_time_pct": 0.0,
+   "read_at_utc": "2026-11-30T06:03:46Z",
+   "elapsed_s": 365.2,
+   "computed_rpc_requests_per_day": 361922,
+   "computed_rpc_requests_per_pool_day": 7238
+  },
+  {
+   "pools": 50,
+   "mode": "multicall",
+   "blocks": 30,
+   "check_requests": 30,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 1.0,
+   "check_s_median": 0.259,
+   "check_s_p95": 0.547,
+   "head_blocks_skipped": 87,
+   "s_between_checks": 0.794,
+   "on_time_pct": 100.0,
+   "read_at_utc": "2026-11-30T06:04:10Z",
+   "elapsed_s": 23.8,
+   "computed_rpc_requests_per_day": 217632,
+   "computed_rpc_requests_per_pool_day": 4353
+  },
+  {
+   "pools": 100,
+   "mode": "per-pool",
+   "blocks": 17,
+   "check_requests": 1700,
+   "head_requests": 17,
+   "rpc_errors": 0,
+   "check_requests_per_block": 100.0,
+   "check_s_median": 23.414,
+   "check_s_p95": 23.959,
+   "head_blocks_skipped": 1896,
+   "s_between_checks": 23.911,
+   "on_time_pct": 0.0,
+   "read_at_utc": "2026-11-30T06:10:57Z",
+   "elapsed_s": 406.5,
+   "computed_rpc_requests_per_day": 364953,
+   "computed_rpc_requests_per_pool_day": 3650
+  },
+  {
+   "pools": 100,
+   "mode": "multicall",
+   "blocks": 30,
+   "check_requests": 30,
+   "head_requests": 30,
+   "rpc_errors": 0,
+   "check_requests_per_block": 1.0,
+   "check_s_median": 0.275,
+   "check_s_p95": 0.627,
+   "head_blocks_skipped": 87,
+   "s_between_checks": 0.793,
+   "on_time_pct": 100.0,
+   "read_at_utc": "2026-11-30T06:11:21Z",
+   "elapsed_s": 23.8,
+   "computed_rpc_requests_per_day": 217907,
+   "computed_rpc_requests_per_pool_day": 2179
+  }
+ ],
+ "snapline_react": {
+  "measured": {
+   "source": "Lasna receipts via eth_getTransactionReceipt; hashes from https://lasna-api.reactscan.net/reactive/transactions",
+   "instances": [
+    {
+     "instance": "v1",
+     "snapline": "0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306",
+     "no_callback": {
+      "n": 168,
+      "min": 79301,
+      "median": 93464,
+      "max": 210624
+     },
+     "callback": {
+      "n": 73,
+      "min": 130242,
+      "median": 130266,
+      "max": 201465
+     },
+     "receipts_missing": 0
+    },
+    {
+     "instance": "v2",
+     "snapline": "0xb595314aDD863B90d01D68f4475827F5637f040c",
+     "no_callback": {
+      "n": 44,
+      "min": 79407,
+      "median": 91820,
+      "max": 104237
+     },
+     "callback": {
+      "n": 22,
+      "min": 130241,
+      "median": 130266,
+      "max": 235654
+     },
+     "receipts_missing": 0
+    },
+    {
+     "instance": "lending-demo",
+     "snapline": "0x2700D513Dff6d1A7EDd8A9F673102aB07f65bA4F",
+     "no_callback": {
+      "n": 9,
+      "min": 79554,
+      "median": 93385,
+      "max": 101633
+     },
+     "callback": {
+      "n": 3,
+      "min": 127406,
+      "median": 130200,
+      "max": 235606
+     },
+     "receipts_missing": 0
+    }
+   ],
+   "lasna_gas_price_wei": 100000000000,
+   "read_at_utc": "2026-11-30T05:55:33Z"
+  },
+  "median_of_instance_medians_gas": {
+   "no_callback": 93385,
+   "callback": 130266
+  },
+  "computed_REACT_per_event_at_measured_gas_price": {
+   "no_callback": 0.0093385,
+   "callback": 0.0130266
+  },
+  "computed_REACT_per_pool_day": {
+   "10_syncs_per_day": 0.0934,
+   "100_syncs_per_day": 0.9338,
+   "1000_syncs_per_day": 9.3385,
+   "10000_syncs_per_day": 93.385
+  }
+ },
+ "not_measured": [
+  "destination callback gas on Unichain (paid by the vault side)",
+  "Reactive mainnet gas price",
+  "keeper with parallel per-pool calls",
+  "pools on several chains"
+ ]
+}
