@@ -33,7 +33,7 @@ stamped 1 s before Base): read chain numbers +-1-2 s. Wall clock includes our 0.
 ## Snapline on Reactscan
 
 [lasna.reactscan.net Snapline, reactive executions](https://lasna.reactscan.net/address/0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306?screen=reactive_executions),
-read 2026-11-30: **73 `react()` runs, 73 SUCCESS, 0 failed**; 24 sent a callback (Callbacks tab: 24); debt 0.
+read 2026-11-30: **73 `react()` runs, 73 SUCCESS, 0 failed**; 24 sent a callback (Callbacks tab: 24); debt 0. Read again 2026-11-30 02:27 UTC after the keeper benchmark (23 more loops) and 3 races: **150 `react()` runs, 150 SUCCESS, 0 failed; 50 callbacks; debt 0**.
 
 ## Two rows
 

@@ -87,6 +87,8 @@ Latency is measured on live testnets, in two ways.
 
 24 loops ran; 23 paused the vault and are in the statistics (16 at 2 s, 7 at 3 s chain clock). Loop 1 was Snapline's first-ever event, so it set the reference price instead of tripping, as designed. Loop 24 paused the vault, but Snapline then missed the feedback because it had run out of gas credit on Lasna (see Honest limits). The owner never had to call `rearm()`.
 
+Reactscan, read 2026-11-30 02:27 UTC after all runs (these 24 loops, the 23 keeper-benchmark loops and the 3 races): **150 `react()` runs, 150 SUCCESS, 0 failed, 50 callbacks, debt 0** ([Snapline on Reactscan](https://lasna.reactscan.net/address/0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306?screen=reactive_executions)). The 26 loops after loop 24 each started with a Lasna debt check (`make debt-guard`, or the same check in `script/keeper_bench.py`).
+
 **Fix for loop 24: the debt guard.** `make debt-guard` ([script/debt_guard.sh](script/debt_guard.sh)) reads Snapline's debt on Lasna (`debt(address)` on the system contract `0x8888...8888`) and calls the public `coverDebt()` when it is non-zero; it stops with a message if the balance is below the debt. `make latency` runs it before every loop. Read on 2026-11-30: debt 0, balance 2.925 REACT.
 
 **Method** ([script/latency.py](script/latency.py)). Each loop does the following:
