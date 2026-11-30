@@ -18,3 +18,5 @@ jobs:
         run: forge test -vv
       - name: Docs link check
         run: python3 script/check_links.py
+      - name: Docs src line-ref check
+        run: python3 script/check_line_refs.py

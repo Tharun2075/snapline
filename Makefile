@@ -9,7 +9,7 @@ FORGE ?= forge
 CAST  ?= cast
 
 CALLBACK_PROXY ?= 0x775c9B990ADe401060B78D0e98684eEf8d2466C1
-.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats drain-demo status \
+.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats check-refs drain-demo status \
 	deploy-lending deploy-lending-snapline deploy-lending-vault lending-set-vault lending-demo
 
 build:
@@ -70,8 +70,11 @@ latency:
 	LOOPS=$(or $(LOOPS),20) ./script/latency.sh
 
 ## Summary table of deployments/latency.csv (read-only).
+check-refs:
+	python3 script/check_line_refs.py
+
 latency-stats:
-	python3 script/latency_stats.py deployments/latency.csv
+	python3 script/latency_stats.py deployments/latency-v2.csv
 
 ## With vs without Snapline drain demo (needs CONTROL_VAULT_ADDRESS; see deployments/DRAIN-DEMO.md).
 drain-demo:
