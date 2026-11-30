@@ -6,7 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.foundry/bin:$PATH"
-if [ -f .env ]; then set -a; . ./.env; set +a; fi
+ENV_FILE="${ENV_FILE:-.env}"  # e.g. ENV_FILE=.env.v2 for the v2 watch
+if [ -f "$ENV_FILE" ]; then set -a; . "./$ENV_FILE"; set +a; fi
 : "${SNAPLINE_ADDRESS:?set SNAPLINE_ADDRESS in .env}"
 : "${LASNA_RPC:?set LASNA_RPC in .env}"
 SYSTEM=0x8888888888888888888888888888888888888888  # Lasna system contract (AbstractReactive.SYSTEM)

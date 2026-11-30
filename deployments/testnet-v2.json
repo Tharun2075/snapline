@@ -1,0 +1,64 @@
+{
+  "deployer": "0x6e67dCa9C4B869407588dB8F125B92139790423F",
+  "note": "v2: Snapline redeployed with a constructor seed (refPrice/refDepth) so the first Sync after deploy can trip. Same MockPair as v1; own ProtectedVault and asset. v1 (deployments/testnet.json) is untouched.",
+  "baseSepolia": {
+    "chainId": 84532,
+    "mockPair": {
+      "address": "0xc81d938Ae751830f4ee5f0421313835Ce4129bdb",
+      "tx": "0xb010ccc693d54624411c4db9b9de1743055ad9445e3be00ff6e23e9c61bba0e5",
+      "block": 65224065
+    },
+    "sharedWith": "deployments/testnet.json"
+  },
+  "reactiveLasna": {
+    "chainId": 5318007,
+    "snapline": {
+      "address": "0xb595314aDD863B90d01D68f4475827F5637f040c",
+      "tx": "0x28adb358368d2604e8c4b6a06938418fcec9086681dadcf204bd91908a8f57f3",
+      "block": 9586656,
+      "seed": {
+        "refPrice": "6266592533858583599009",
+        "refDepth": "45174985483782022008306",
+        "source": "script/seed.py: price=r1*1e18/r0, depth=isqrt(r0*r1) from MockPair.getReserves() at deploy"
+      }
+    },
+    "setVault": {
+      "tx": "0x65700fc408855c7e6c21ecf6acc4867856e61e5d0abef1d0fa2402d120eca933",
+      "block": 9586673
+    }
+  },
+  "unichainSepolia": {
+    "chainId": 1301,
+    "callbackProxy": "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
+    "asset": {
+      "symbol": "svUSD",
+      "address": "0xC77BAFDA9B385259438692cdfE19E37183E02776",
+      "tx": "0x371d7fa1ef0ce0f8bb1e87c899bc18ce6964c5c0ea9f09123c2539483c32ba4a",
+      "block": 69158118
+    },
+    "protectedVault": {
+      "address": "0x6A555913a93d57a7656D8D48F426f7db21Ac350A",
+      "tx": "0xf56bd899d4fbe2dd77661c523d12bc32c4644ebcade4ded661ea9b0b67bdefd4",
+      "block": 69158118
+    }
+  },
+  "firstTrip": {
+    "note": "First manipulation swap after deploy (latency-v2.csv loop 1, epoch 1).",
+    "swap": {
+      "chainId": 84532,
+      "tx": "0xcd6a9cfed63954b3b56bf185b8971893c227a8456d4a294bd2616735bf741d93",
+      "block": 65443522
+    },
+    "react": {
+      "chainId": 5318007,
+      "tx": "0x41255d1d4a5246ccbb2e1202b6e4b630caf83609a354d53ca922479320bb0b85",
+      "block": 9586691
+    },
+    "pause": {
+      "chainId": 1301,
+      "tx": "0x847b521c3b061d7c610cfdcf95dd36dc988acf7ce9a41b6cc807a16ae860122d",
+      "block": 69158147
+    }
+  },
+  "latency": "deployments/latency-v2.csv"
+}

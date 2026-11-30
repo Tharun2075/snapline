@@ -1,10 +1,10 @@
 # Snapline
 
-[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 41 offline tests, docs link check)
+[![CI](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml/badge.svg)](https://github.com/Tharun2075/snapline/actions/workflows/ci.yml) (GitHub Actions on every push: `forge build`, 44 offline tests, docs link check)
 
 **Demo video (2:36):** https://youtu.be/iBYbAQhViaQ
 
-**Snapline cuts price-manipulation drains short.** It is for lending and vault protocols whose collateral price comes from a pool: when a swap moves that pool too far, Snapline pauses the vault on another chain a median **2 s** later (chain clock, 23 live loops), with no off-chain bot or hot key to keep alive.
+**Snapline cuts price-manipulation drains short.** It is for lending and vault protocols whose collateral price comes from a pool: when a swap moves that pool too far, Snapline pauses the vault on another chain a median **2 s** later (chain clock, 22 of 22 live loops on the seeded v2 deployment; 23 on v1 before it), with no off-chain bot or hot key to keep alive.
 The loss it avoids is the multi-step drain that runs for minutes after the price moves: Harvest was drained over about 8 minutes of repeated pool-price swings, and Moonwell saw its mispriced oracle within minutes but liquidations ran on through a 5-day timelock and left $1.78M of bad debt. Slow response is common in other hacks too (Nomad was drained over about 8 hours, Euler shut its module the day after a $197M loss), but those were not pool-price attacks and Snapline would not have seen them.
 In our live drain demo, the same attack took 100 of 100 tokens from an unprotected vault and 0 from the Snapline vault. Sources and limits below; Snapline does **not** stop single-transaction flash-loan attacks.
 
@@ -81,23 +81,25 @@ All sources are verified on free explorers: Blockscout and Sourcify for Base Sep
 | Unichain Sepolia | Reactive callback proxy | `0x775c9B990ADe401060B78D0e98684eEf8d2466C1` |
 | Unichain Sepolia | control vault (drain demo, never pausable) | `0xaB48a578bBD168E900f1DE90D58e91B73bE77037` |
 
-Deployer: `0x6e67dCa9C4B869407588dB8F125B92139790423F`. Deploy txs and verification links are in [deployments/testnet.json](deployments/testnet.json). The first deployment under the old name is kept, marked superseded, in [deployments/superseded-tripwire/](deployments/superseded-tripwire/).
+Deployer: `0x6e67dCa9C4B869407588dB8F125B92139790423F`. Deploy txs and verification links are in [deployments/testnet-v2.json](deployments/testnet-v2.json) (v2, seeded, current) and [deployments/testnet.json](deployments/testnet.json) (v1). The first deployment under the old name is kept, marked superseded, in [deployments/superseded-tripwire/](deployments/superseded-tripwire/).
 
-## Latency (measured, 24 live loops)
+## Latency (measured, v2: 22 live loops)
 
-Latency is measured on live testnets, in two ways.
+Latency is measured on live testnets, in two ways. Current numbers are from the seeded v2 deployment ([deployments/testnet-v2.json](deployments/testnet-v2.json)), 2026-11-30:
 
 | measure (seconds) | min | median | p95 | max |
 |---|---|---|---|---|
 | chain clock: pause block time minus swap block time | 2 | 2 | 3 | 3 |
-| wall clock: swap sent until the pause log is seen | 3.83 | 5.21 | 6.03 | 6.20 |
-| hop 1: Base inclusion | | 1.21 | 1.25 | |
-| hop 2: to Lasna `react()` | | 1.17 | 1.90 | 2.50 |
-| hop 3: to Unichain `pause()` | | 2.35 | 3.25 | |
+| wall clock: swap sent until the pause log is seen | 3.67 | 5.15 | 6.14 | 6.21 |
+| hop 1: Base inclusion | 1.10 | 1.16 | 1.32 | 1.62 |
+| hop 2: to Lasna `react()` | 1.02 | 1.23 | 1.80 | 1.83 |
+| hop 3: to Unichain `pause()` | 1.49 | 2.37 | 3.20 | 3.21 |
 
-24 loops ran; 23 paused the vault and are in the statistics (16 at 2 s, 7 at 3 s chain clock). Loop 1 was Snapline's first-ever event, so it set the reference price instead of tripping, as designed. Loop 24 paused the vault, but Snapline then missed the feedback because it had run out of gas credit on Lasna (see Honest limits). The owner never had to call `rearm()`.
+v2: 22 loops ran, 22 paused the vault, all 22 are in the statistics (13 at 2 s, 9 at 3 s chain clock). Loop 1, the first swap after deploy, already tripped, because the deploy seeded the reference price ([first trip txs](deployments/LATENCY.md#v2-seeded-2026-11-30)). The owner never had to call `rearm()`, and the batch ended with Snapline `ARMED`.
 
-Reactscan, read 2026-11-30 02:27 UTC after all runs (these 24 loops, the 23 keeper-benchmark loops and the 3 races): **150 `react()` runs, 150 SUCCESS, 0 failed, 50 callbacks, debt 0** ([Snapline on Reactscan](https://lasna.reactscan.net/address/0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306?screen=reactive_executions)). The 26 loops after loop 24 each started with a Lasna debt check (`make debt-guard`, or the same check in `script/keeper_bench.py`).
+v1 (history, 2026-11-29/30, [deployments/latency.csv](deployments/latency.csv)): 24 loops ran and 23 paused the vault (chain clock median 2 s, p95 3 s; wall median 5.21 s, max 6.20 s). v1 had no seed, so loop 1 only set the reference price. Loop 24 paused the vault, but Snapline then missed the feedback because it had run out of gas credit on Lasna (see Honest limits); every later run, on v1 and v2, starts with a debt check (`make debt-guard`, or the same check in `script/keeper_bench.py`). The keeper benchmark is a separate set of 23 runs ([deployments/KEEPER-BASELINE.md](deployments/KEEPER-BASELINE.md)).
+
+Reactscan counts are exported, not read by hand: [deployments/reactscan-export.json](deployments/reactscan-export.json) ([script/reactscan_export.py](script/reactscan_export.py), public Reactscan API, every execution with its tx hash). Export of 2026-11-30: v1 **241 `react()` runs, 241 success, 0 failed, 73 callbacks, debt 0**; v2 **66 runs, 66 success, 0 failed, 22 callbacks, debt 0**.
 
 **Fix for loop 24: the debt guard.** `make debt-guard` ([script/debt_guard.sh](script/debt_guard.sh)) reads Snapline's debt on Lasna (`debt(address)` on the system contract `0x8888...8888`) and calls the public `coverDebt()` when it is non-zero; it stops with a message if the balance is below the debt. `make latency` runs it before every loop. Read on 2026-11-30: debt 0, balance 2.925 REACT.
 
@@ -107,7 +109,7 @@ Reactscan, read 2026-11-30 02:27 UTC after all runs (these 24 loops, the 23 keep
 3. It sends a swap of 10% of the reserve, about a 20% price move. Swaps alternate direction.
 4. It polls all three chains until Snapline is `PAUSED`.
 
-p95 is nearest-rank (the 22nd of 23 values). Raw rows are in [deployments/latency.csv](deployments/latency.csv).
+p95 is nearest-rank (v2: the 21st of 22 values). Raw rows are in [deployments/latency-v2.csv](deployments/latency-v2.csv) (v2) and [deployments/latency.csv](deployments/latency.csv) (v1).
 
 **Caveats.**
 - Block timestamps are whole seconds, and the three sequencers' clocks are skewed (Lasna is often stamped 1 s before Base). Read chain-clock numbers as ±1-2 s.
@@ -134,20 +136,20 @@ One swap trips Snapline, and then an attacker tries 10 withdrawals from each vau
 
 | what | where |
 |---|---|
-| `react()` entry point: routes each log, never reverts | [src/Snapline.sol#L183-L196](src/Snapline.sol#L183-L196) |
-| Subscription 1: pool `Sync` on Base Sepolia (constructor) | [src/Snapline.sol#L173-L175](src/Snapline.sol#L173-L175) |
-| Subscriptions 2 and 3: vault `VaultPaused` / `VaultUnpaused` on Unichain Sepolia (feedback) | [src/Snapline.sol#L314-L324](src/Snapline.sol#L314-L324) |
-| Decision rules: price move and depth drop vs reference, trip or refresh the reference | [src/Snapline.sol#L198-L235](src/Snapline.sol#L198-L235) |
+| `react()` entry point: routes each log, never reverts | [src/Snapline.sol#L192-L205](src/Snapline.sol#L192-L205) |
+| Subscription 1: pool `Sync` on Base Sepolia (constructor) | [src/Snapline.sol#L182-L184](src/Snapline.sol#L182-L184) |
+| Subscriptions 2 and 3: vault `VaultPaused` / `VaultUnpaused` on Unichain Sepolia (feedback) | [src/Snapline.sol#L323-L333](src/Snapline.sol#L323-L333) |
+| Decision rules: price move and depth drop vs reference, trip or refresh the reference | [src/Snapline.sol#L207-L244](src/Snapline.sol#L207-L244) |
 | State kept across events (`state`, `epoch`, reference price/depth, trip data, retries) | [src/Snapline.sol#L70-L95](src/Snapline.sol#L70-L95) |
-| State machine `ARMED -> TRIPPED -> PAUSED -> ARMED` | [src/Snapline.sol#L26-L31](src/Snapline.sol#L26-L31), feedback handlers [#L250-L264](src/Snapline.sol#L250-L264) |
-| Retries: same-epoch re-send while `TRIPPED`, up to `MAX_RETRIES = 3`, after `retryAfter` seconds | [src/Snapline.sol#L236-L245](src/Snapline.sol#L236-L245) |
-| Callback request (`requestCallbackV_1_0`, failure logged, no revert) | [src/Snapline.sol#L266-L287](src/Snapline.sol#L266-L287) |
+| State machine `ARMED -> TRIPPED -> PAUSED -> ARMED` | [src/Snapline.sol#L26-L31](src/Snapline.sol#L26-L31), feedback handlers [#L250-L264](src/Snapline.sol#L259-L273) |
+| Retries: same-epoch re-send while `TRIPPED`, up to `MAX_RETRIES = 3`, after `retryAfter` seconds | [src/Snapline.sol#L245-L254](src/Snapline.sol#L245-L254) |
+| Callback request (`requestCallbackV_1_0`, failure logged, no revert) | [src/Snapline.sol#L275-L296](src/Snapline.sol#L275-L296) |
 | Epoch compare-and-set on the vault: pauses only if not paused, `epoch > lastEpoch` and the watch is active | [src/ProtectedVault.sol#L103-L123](src/ProtectedVault.sol#L103-L123) |
 
 The core of it, trimmed from [src/Snapline.sol](src/Snapline.sol) (`...` marks cut lines):
 
 ```solidity
-// src/Snapline.sol:173-175 (constructor): subscription 1, the pool's Sync on Base Sepolia
+// src/Snapline.sol:182-184 (constructor): subscription 1, the pool's Sync on Base Sepolia
 SYSTEM.subscribe(
     originChainId_, pair_, SYNC_TOPIC0, REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE
 );
@@ -158,15 +160,15 @@ uint256 public epoch;
 bool public baselined;
 uint256 public refPrice;
 
-// src/Snapline.sol:183-186: react() is callable only by the system contract
+// src/Snapline.sol:192-195: react() is callable only by the system contract
 function react(LogRecord calldata log_) external onlySystem {
     if (state == State.RETIRED) return;
     if (log_.chainId == originChainId && log_.contractAddress == pair && log_.topic0 == SYNC_TOPIC0) {
         _onSync(log_);
     // ... L188-L194: vault VaultPaused -> stand down, VaultUnpaused -> re-arm
 
-// src/Snapline.sol:209-235: the decision, in _onSync
-if (!baselined) {                   // first Sync ever becomes the reference and cannot trip
+// src/Snapline.sol:218-244: the decision, in _onSync
+if (!baselined) {                   // unseeded deploy only: the first Sync becomes the reference
     if (price != 0 && depth != 0) _setBaseline(price, depth);
     ...
     return;
@@ -188,15 +190,15 @@ if (state == State.ARMED) {
 }
 ```
 
-Each trip opens a new epoch ([Snapline.sol#L223](src/Snapline.sol#L223)). Retries and duplicate deliveries carry the same epoch, so the vault applies the first one and turns the rest into a `Conflict` event with no second pause.
+Each trip opens a new epoch ([Snapline.sol#L232](src/Snapline.sol#L232)). Retries and duplicate deliveries carry the same epoch, so the vault applies the first one and turns the rest into a `Conflict` event with no second pause.
 
 ## Anti-spoofing
 
-- `react()` is `onlySystem`. Only the Reactive system contract can call it ([Snapline.sol#L183](src/Snapline.sol#L183)).
-- Snapline accepts a log only if its chain id, emitting contract and topic0 match the watched pair or the configured vault ([Snapline.sol#L186-L194](src/Snapline.sol#L186-L194)).
+- `react()` is `onlySystem`. Only the Reactive system contract can call it ([Snapline.sol#L192](src/Snapline.sol#L192)).
+- Snapline accepts a log only if its chain id, emitting contract and topic0 match the watched pair or the configured vault ([Snapline.sol#L195-L203](src/Snapline.sol#L195-L203)).
 - `ProtectedVault.pause()` has two guards ([ProtectedVault.sol#L109](src/ProtectedVault.sol#L109)):
   - `onlyServiceProvider`: only the Unichain callback proxy may call it.
-  - `onlyCallbackSender(rvmSender_)`: the first argument must be the Snapline address. Reactive Network overwrites that argument with the address of the contract that really made the request ([Snapline.sol#L272](src/Snapline.sol#L272)).
+  - `onlyCallbackSender(rvmSender_)`: the first argument must be the Snapline address. Reactive Network overwrites that argument with the address of the contract that really made the request ([Snapline.sol#L281](src/Snapline.sol#L281)).
 - Both addresses are fixed when the vault is deployed ([ProtectedVault.sol#L83](src/ProtectedVault.sol#L83)).
 - A direct call, or a callback requested by any other reactive contract, reverts. This is fuzz-tested in `testFuzz_T10_DirectCallReverts` and `testFuzz_T10_ForeignReactiveContractReverts`.
 
@@ -204,17 +206,17 @@ Each trip opens a new epoch ([Snapline.sol#L223](src/Snapline.sol#L223)). Retrie
 
 Snapline can only pause. It has no way to unpause.
 
-- **Unpause:** only the vault owner can call `unpause()` ([ProtectedVault.sol#L134-L137](src/ProtectedVault.sol#L134-L137)). It emits `VaultUnpaused`, and that event is what re-arms Snapline. On re-arm, Snapline resets its reference to the current market, not the pre-incident price ([Snapline.sol#L256-L264](src/Snapline.sol#L256-L264)).
+- **Unpause:** only the vault owner can call `unpause()` ([ProtectedVault.sol#L134-L137](src/ProtectedVault.sol#L134-L137)). It emits `VaultUnpaused`, and that event is what re-arms Snapline. On re-arm, Snapline resets its reference to the current market, not the pre-incident price ([Snapline.sol#L265-L273](src/Snapline.sol#L265-L273)).
 - **Manual pause:** the owner can also pause by hand with `ownerPause()`. Snapline sees that pause too and stands down.
-- **Stuck trip:** if a trip is never confirmed, for example because the vault ran out of callback funds, the owner can close it with `rearm()` ([Snapline.sol#L329-L334](src/Snapline.sol#L329-L334)).
+- **Stuck trip:** if a trip is never confirmed, for example because the vault ran out of callback funds, the owner can close it with `rearm()` ([Snapline.sol#L338-L343](src/Snapline.sol#L338-L343)).
 
 ## Honest limits
 
 - **Single-transaction attacks.** Snapline does not stop single-transaction flash-loan attacks, and it cannot. If an attacker manipulates the pool and exits in the same transaction, or the same block, it is all over before any event reaches Lasna.
 - **The 2-5 s window.** Exits inside the time from swap to pause (median 2 s chain clock, up to about 6 s wall clock) still go through. Snapline narrows the window. It does not close it.
 - **Coarse signals.** The signals are price and depth of one pool against thresholds. They will miss attacks that do not move that pool, and they can trip on a real, large market move. Tripping on a real move is safe, because a false trip only pauses the vault until a human checks it.
-- **Gas credit on Lasna.** A reactive contract pays for each run from its balance on Lasna; once its debt passes its balance, the network stops running it and missed events are not replayed. 1 REACT lasted about 50 reactive txs here, and loop 24's feedback was lost that way. Fix: fund it and call the public `coverDebt()` ([Snapline.sol#L374](src/Snapline.sol#L374)), and watch `debt(address)` on the system contract `0x8888...8888`.
-- **Protection starts at the second Sync.** Snapline has no reference price at deploy: a reactive contract cannot read the origin chain, so the first `Sync` it sees after deployment becomes the reference ([Snapline.sol#L209-L213](src/Snapline.sol#L209-L213)) and cannot trip, however far it moved the price. Every later `Sync` is checked. Live loop 1 shows this: its swap set the `Baseline` instead of pausing ([deployments/LATENCY.md](deployments/LATENCY.md)). Seeding the reference at deploy would need a new constructor argument and a redeploy, so the deployed contract keeps this behaviour; after deploying, make one small swap (or wait for one ordinary trade) so the reference is set before you rely on it.
+- **Gas credit on Lasna.** A reactive contract pays for each run from its balance on Lasna; once its debt passes its balance, the network stops running it and missed events are not replayed. 1 REACT lasted about 50 reactive txs here, and loop 24's feedback was lost that way. Fix: fund it and call the public `coverDebt()` ([Snapline.sol#L383](src/Snapline.sol#L383)), and watch `debt(address)` on the system contract `0x8888...8888`.
+- **The reference price at deploy.** A reactive contract cannot read the origin chain, so Snapline needs a reference price before it can judge a move. `make deploy-reactive` reads the pool's reserves just before deploying ([script/seed.py](script/seed.py): price = r1·1e18/r0, depth = √(r0·r1)) and passes them to the constructor, so the first `Sync` after deploy is already checked: v2's first live swap tripped (epoch 1, [deployments/testnet-v2.json](deployments/testnet-v2.json)). The seed is only as good as the reserves at deploy time: if the pool is already being manipulated then, the seed is wrong. With no seed (both arguments 0), the first `Sync` becomes the reference and cannot trip ([Snapline.sol#L218-L222](src/Snapline.sol#L218-L222)); v1 was deployed that way, which is why its loop 1 set the `Baseline` instead of pausing ([deployments/LATENCY.md](deployments/LATENCY.md)).
 - **Test setup only.** This is a testnet deployment with a mock pool and a simple deposit vault. It has not been audited.
 - **Keys.** By default every script signs with an encrypted Foundry keystore (`--account snapline-deployer`; the keeper has its own, `snapline-keeper`), so no key appears on the command line or in `ps`; tx [0x82d0a7b5…](https://lasna.reactscan.net/tx/0x82d0a7b5f6338ee81a24f4f98e8efe2713834df7c15b7df92cd9a41ca3972d17) was sent this way. One helper builds the signer flags for all scripts ([signer.sh](script/signer.sh), [signer.py](script/signer.py)). If no keystore is set, they fall back to `PRIVATE_KEY` with `--private-key` and print a warning; on a shared machine that key is visible to other users while a command runs, so use the fallback only for CI or quick tests.
 
@@ -227,7 +229,7 @@ Snapline can only pause. It has no way to unpause.
   - Euler disabled its vulnerable module the day after a $197M loss.
 
   Sources: [The Block](https://www.theblock.co/post/390302/defi-lending-protocol-moonwell-hit-with-1-8-million-bad-debt-after-oracle-misconfiguration), [Cointelegraph](https://cointelegraph.com/news/euler-finance-blocks-vulnerable-module-working-on-recovering-funds).
-- Our measured number against those: swap to pause in a median 2 s, p95 3 s (chain clock), and 6.2 s worst case on the wall clock, over 23 live loops.
+- Our measured number against those: swap to pause in a median 2 s, p95 3 s (chain clock), and 6.21 s worst case on the wall clock, over 22 live loops on v2 (v1: the same median and p95 over 23).
 
 ## Run it yourself
 
@@ -258,13 +260,13 @@ Then run the targets in this order:
 git clone --recursive https://github.com/Tharun2075/snapline && cd snapline
 # (already cloned without --recursive? run: git submodule update --init --recursive)
 make build
-make test               # 41 tests, offline
+make test               # 44 tests, offline
 make deploy-origin      # tokens + MockPair + liquidity on Base Sepolia -> set PAIR_ADDRESS
-make deploy-reactive    # Snapline on Lasna (funded with lREACT)       -> set SNAPLINE_ADDRESS
+make deploy-reactive    # Snapline on Lasna, seeded from the pool's live reserves -> set SNAPLINE_ADDRESS
 make deploy-dest        # svUSD + ProtectedVault on Unichain Sepolia   -> set VAULT_ADDRESS
+make deploy-control     # never-pausable control vault for the drain demo -> set CONTROL_VAULT_ADDRESS
 make set-vault          # wires the feedback subscriptions (once)
-make attack             # 1st swap Snapline sees only sets its reference price (see Honest limits)
-make attack             # 2nd big swap trips: the vault pauses a few seconds later
+make attack             # big swap trips (seeded deploy): the vault pauses a few seconds later
 make status             # read-only: reserves, Snapline state/epoch, vault paused()
 make debt-guard         # Lasna gas debt; calls coverDebt() only if it is non-zero
 make latency LOOPS=20   # live latency loops (sends testnet txs; debt guard before each loop)
@@ -276,12 +278,13 @@ Design notes: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Tests
 
-`forge test` runs 41 tests in 4 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
+`forge test` runs 44 tests in 5 suites, all passing. The fuzz runs are set to 1024 in `foundry.toml`.
 
 - [test/FaultScenarios.t.sol](test/FaultScenarios.t.sol), 17 tests: trips, retries, duplicate and stale epochs, feedback and re-arm, retire.
 - [test/AccessControl.t.sol](test/AccessControl.t.sol), 12 tests: spoofed callbacks, owner-only functions.
 - [test/NoRevertFuzz.t.sol](test/NoRevertFuzz.t.sol), 7 fuzz tests: `react()` never reverts on random logs, reserves, vault events or event sequences, in any state.
 - [test/KeeperVault.t.sol](test/KeeperVault.t.sol), 5 tests: the keeper-comparison vault used in the benchmark.
+- [test/SeededBaseline.t.sol](test/SeededBaseline.t.sol), 3 tests: with a constructor seed the first `Sync` after deploy trips (`test_FirstSyncTripsWhenSeeded`); without one it only sets the reference; a half seed is rejected.
 
 The tests named for the judging points:
 - spoofed caller: `testFuzz_T10_DirectCallReverts`, `testFuzz_T10_ForeignReactiveContractReverts` (AccessControl)

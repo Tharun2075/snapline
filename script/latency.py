@@ -126,8 +126,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--loops", type=int, default=20)
     ap.add_argument("--out", default="deployments/latency.csv")
+    ap.add_argument("--close", action="store_true",
+                    help="only un-pause the vault and wait for ARMED (closes the last loop's cycle)")
     ap.add_argument("--start-dir", type=int, default=1, help="1: first swap sells token1 (price up)")
     a = ap.parse_args()
+    if a.close:
+        if vault_paused():
+            wait_receipt("uni", send("uni", VAULT, "unpause()"))
+        ok = wait_state(ARMED)
+        print(f"close: Snapline state {snap_state()} ({'ARMED' if ok else 'not ARMED'})")
+        sys.exit(0 if ok else 1)
 
     me = subprocess.run(["cast", "wallet", "address", *signer_args()], capture_output=True,
                         text=True).stdout.strip()
@@ -216,8 +224,11 @@ def main():
             row["wall_latency_s"] = round(t_px - t_sent, 2)
             row["status"] = "ok"
             # feedback hop: wait for PAUSED so the next un-pause re-arms cleanly
+            # A loop counts as ok only with the full ARMED -> TRIPPED -> PAUSED cycle (the next loop's
+            # rearm_seen_wall, or --close for the last loop, records PAUSED -> ARMED).
             if not wait_state(PAUSED):
-                row["note"] += "Snapline not PAUSED within timeout; "
+                row["status"] = "fail"
+                row["note"] += "Snapline not PAUSED within timeout (feedback hop missing); "
         except Exception as ex:
             row["status"] = "fail"
             row["note"] += str(ex)[:200]

@@ -10,7 +10,7 @@ on the same testnet setup, and says plainly where it is as good.
 - Keeper EOA `0xb6B46b5531629e7F9A81a5De41b00B3cb6E40ba7`, funded [0xa1ea8490](https://sepolia.uniscan.xyz/tx/0xa1ea84906895343b9236f2957cc0d463dcdb37673e7b4e9cdd7de58d74e5b8bf). Control vault (no guard) `0xaB48a578bBD168E900f1DE90D58e91B73bE77037`.
 - Bot: script/keeper.py, same trip rule as Snapline (price move 500 bps, depth drop 3000 bps, ref refresh 300 s), pause tx pre-signed so the send path is one RPC call.
   Modes: `block` = checks every new Base block (head polled every 250 ms, the best case for a self-run bot); `12` = checks every 12 s.
-- Driver: script/keeper_bench.py (`latency`, `race`); start script: script/keeper-run.sh (reads PRIVATE_KEY from .env, no secret-get).
+- Driver: script/keeper_bench.py (`latency`, `race`); start script: script/keeper-run.sh (signs with the keeper's own encrypted Foundry keystore, `KEEPER_ACCOUNT`, first; falls back to a key derived from PRIVATE_KEY only with a warning).
 - chain s = pause block timestamp - swap block timestamp (1 s resolution, Base and Unichain clocks). wall s = local clock from swap send to pause receipt.
 - Raw data: deployments/keeper-latency.csv, deployments/keeper-race.json, deployments/keeper-bench-events.jsonl (every reset unpause/deposit tx hash).
 

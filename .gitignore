@@ -6,3 +6,4 @@ broadcast/
 .workflow/
 script/__pycache__/
 .keeper/
+.env.v2

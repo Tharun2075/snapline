@@ -14,7 +14,8 @@ import {TestToken} from "../src/TestToken.sol";
 /// @dev Signer: keystore via script/signed.sh (--account), or PRIVATE_KEY as fallback.
 ///      Env: SNAPLINE_ADDRESS (required; deploy the reactive contract first),
 ///      CALLBACK_PROXY (default Unichain Sepolia proxy), WATCH_ID (default 1),
-///      DEST_FUNDING (wei sent to the vault for callback fees, default 0.01 ether).
+///      DEST_FUNDING (wei sent to the vault for callback fees, default 0.01 ether),
+///      DEST_OUT (output json, default ./deployments/unichain-sepolia.json).
 contract DeployDest is Script {
     /// @notice Unichain Sepolia callback proxy (Reactive docs, origins-and-destinations).
     address internal constant UNICHAIN_SEPOLIA_PROXY = 0x775c9B990ADe401060B78D0e98684eEf8d2466C1;
@@ -41,7 +42,7 @@ contract DeployDest is Script {
         vm.serializeAddress(k, "callbackProxy", proxy);
         vm.serializeAddress(k, "snapline", snapline);
         string memory json = vm.serializeAddress(k, "vault", address(vault));
-        vm.writeJson(json, "./deployments/unichain-sepolia.json");
+        vm.writeJson(json, vm.envOr("DEST_OUT", string("./deployments/unichain-sepolia.json")));
 
         console2.log("VAULT_ADDRESS=%s", address(vault));
     }

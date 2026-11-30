@@ -8,7 +8,8 @@ export
 FORGE ?= forge
 CAST  ?= cast
 
-.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest set-vault attack debt-guard latency latency-stats drain-demo status
+CALLBACK_PROXY ?= 0x775c9B990ADe401060B78D0e98684eEf8d2466C1
+.PHONY: build test fmt deploy-origin deploy-reactive deploy-dest deploy-control set-vault attack debt-guard latency latency-stats drain-demo status
 
 build:
 	$(FORGE) build
@@ -26,11 +27,12 @@ deploy-origin:
 ## Reactive: Snapline on Lasna. `forge create` (documented route; no local simulation of the system contract).
 deploy-reactive:
 	@test -n "$(PAIR_ADDRESS)" || (echo "set PAIR_ADDRESS first (make deploy-origin)"; exit 1)
-	@echo "forge create Snapline on Lasna (keystore signer, script/signer.sh)"
-	@./script/signed.sh $(FORGE) create src/Snapline.sol:Snapline --rpc-url $(LASNA_RPC) \
+	@echo "forge create Snapline on Lasna (keystore signer, script/signer.sh), baseline seeded from live reserves"
+	@SEED="$$(python3 script/seed.py $(PAIR_ADDRESS) $(BASE_SEPOLIA_RPC))" && echo "seed price/depth: $$SEED" && \
+	./script/signed.sh $(FORGE) create src/Snapline.sol:Snapline --rpc-url $(LASNA_RPC) \
 		--broadcast --value $(REACTIVE_FUNDING) --constructor-args \
 		$(ORIGIN_CHAIN_ID) $(PAIR_ADDRESS) $(DEST_CHAIN_ID) $(WATCH_ID) $(PRICE_DEVIATION_BPS) \
-		$(DEPTH_DROP_BPS) $(REFRESH_INTERVAL) $(RETRY_AFTER) $(CALLBACK_GAS_LIMIT)
+		$(DEPTH_DROP_BPS) $(REFRESH_INTERVAL) $(RETRY_AFTER) $(CALLBACK_GAS_LIMIT) $$SEED
 
 ## Destination: asset token + ProtectedVault on Unichain Sepolia, bound to the proxy and Snapline.
 deploy-dest:
@@ -38,6 +40,15 @@ deploy-dest:
 	./script/signed.sh $(FORGE) script script/DeployDest.s.sol:DeployDest --rpc-url $(UNICHAIN_SEPOLIA_RPC) --broadcast
 
 ## Tells Snapline which vault to stand down on (subscribes to the vault's feedback events). Once only.
+# Control vault for the keeper baseline: same ProtectedVault code, but reactiveSender is 0x...dEaD so
+# Snapline can never pause it; only the keeper (owner) does. Set CONTROL_VAULT_ADDRESS from the output.
+deploy-control:
+	@test -n "$(ASSET_ADDRESS)" || (echo "set ASSET_ADDRESS first (svUSD from make deploy-dest)"; exit 1)
+	@echo "forge create control ProtectedVault on Unichain Sepolia (keystore signer, script/signed.sh)"
+	@./script/signed.sh $(FORGE) create src/ProtectedVault.sol:ProtectedVault --rpc-url $(UNICHAIN_SEPOLIA_RPC) \
+		--broadcast --constructor-args $(CALLBACK_PROXY) 0x000000000000000000000000000000000000dEaD \
+		$(ASSET_ADDRESS) $(WATCH_ID) | tee /dev/stderr | awk '/Deployed to:/ {print "CONTROL_VAULT_ADDRESS=" $$3}'
+
 set-vault:
 	@test -n "$(VAULT_ADDRESS)" || (echo "set VAULT_ADDRESS first (make deploy-dest)"; exit 1)
 	@echo "cast send setVault on Lasna (keystore signer, script/signed.sh)"

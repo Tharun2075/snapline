@@ -32,8 +32,9 @@ stamped 1 s before Base): read chain numbers +-1-2 s. Wall clock includes our 0.
 
 ## Snapline on Reactscan
 
-[lasna.reactscan.net Snapline, reactive executions](https://lasna.reactscan.net/address/0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306?screen=reactive_executions),
-read 2026-11-30: **73 `react()` runs, 73 SUCCESS, 0 failed**; 24 sent a callback (Callbacks tab: 24); debt 0. Read again 2026-11-30 02:27 UTC after the keeper benchmark (23 more loops) and 3 races: **150 `react()` runs, 150 SUCCESS, 0 failed; 50 callbacks; debt 0**.
+Counts come from [reactscan-export.json](reactscan-export.json), written by [script/reactscan_export.py](../script/reactscan_export.py) from the public Reactscan API (every execution, with tx hash, block and status). Export of 2026-11-30 after the v2 batch:
+- v1 [`0x97e8…1306`](https://lasna.reactscan.net/address/0x97e89A6C2E71c94fDb3819A1F1fBd29FC8361306?screen=reactive_executions): **241 `react()` runs, 241 success, 0 failed, 73 callbacks, debt 0**. v1 watches the same pool, so it keeps receiving the v2 swaps; it was left `PAUSED` and only read.
+- v2 [`0xb595…040c`](https://lasna.reactscan.net/address/0xb595314aDD863B90d01D68f4475827F5637f040c?screen=reactive_executions): **66 runs, 66 success, 0 failed, 22 callbacks, debt 0** (22 loops x swap + pause feedback + unpause feedback).
 
 ## Two rows
 
@@ -43,6 +44,24 @@ read 2026-11-30: **73 `react()` runs, 73 SUCCESS, 0 failed**; 24 sent a callback
   passed the balance and missed events are not replayed. Fixed by funding 3 REACT, `coverDebt()`
   (`0x866a96...a46e`), one owner pause/unpause. Guard now: `make debt-guard` runs before every loop.
 
+## v2 (seeded), 2026-11-30
+
+v2 Snapline [`0xb595314aDD863B90d01D68f4475827F5637f040c`](https://lasna.reactscan.net/address/0xb595314aDD863B90d01D68f4475827F5637f040c) was deployed with a reference price and depth read from the pool just before deploy ([script/seed.py](../script/seed.py)), guarding a fresh ProtectedVault `0x6A555913a93d57a7656D8D48F426f7db21Ac350A` on Unichain Sepolia. Addresses and txs: [testnet-v2.json](testnet-v2.json). Raw rows: [latency-v2.csv](latency-v2.csv).
+
+**Loop 1 tripped.** The first swap after deploy paused the vault (epoch 1): swap [`0xcd6a…1d93`](https://sepolia.basescan.org/tx/0xcd6a9cfed63954b3b56bf185b8971893c227a8456d4a294bd2616735bf741d93) -> Lasna react [`0x4125…0b85`](https://lasna.reactscan.net/tx/0x41255d1d4a5246ccbb2e1202b6e4b630caf83609a354d53ca922479320bb0b85) -> Unichain pause [`0x847b…122d`](https://sepolia.uniscan.xyz/tx/0x847b521c3b061d7c610cfdcf95dd36dc988acf7ce9a41b6cc807a16ae860122d), all status 1. v1 could not do this (its loop 1 only set the reference).
+
+22 loops ran, **22 ok, 0 failed, `rearm()` never called**, every loop counted (13 at 2 s, 9 at 3 s chain clock). The batch ended with Snapline `ARMED`. Debt guard ran before every loop: debt 0 throughout.
+
+| measure (seconds) | n | min | median | p95 | max |
+|---|---|---|---|---|---|
+| chain clock: Unichain pause block ts - Base swap block ts | 22 | 2 | 2 | 3 | 3 |
+| wall clock: swap sent -> pause log seen | 22 | 3.67 | 5.15 | 6.14 | 6.21 |
+| wall hop 1: swap sent -> swap receipt seen | 22 | 1.10 | 1.16 | 1.32 | 1.62 |
+| wall hop 2: swap receipt -> Lasna react seen | 22 | 1.02 | 1.23 | 1.80 | 1.83 |
+| wall hop 3: react seen -> Unichain pause seen | 22 | 1.49 | 2.37 | 3.20 | 3.21 |
+
+p95 is nearest-rank (21st of 22). Per-hop chain-clock splits are not shown: Lasna block timestamps run about 1 s behind Base's, so "react minus swap" comes out as -1 to 0 s; only the end-to-end chain clock and the wall-clock hops are meaningful. Stats: `python3 script/latency_stats.py deployments/latency-v2.csv`.
+
 ## Reproduce
 
-`make latency LOOPS=20` (needs `.env` with PRIVATE_KEY; testnet gas only), `make latency-stats` (read-only).
+`make latency LOOPS=20` (signs with the encrypted keystore `SNAPLINE_ACCOUNT` in `.env`, PRIVATE_KEY only as a warned fallback; testnet gas only), `make latency-stats` (read-only).
