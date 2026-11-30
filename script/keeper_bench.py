@@ -35,7 +35,7 @@ ASSET = "0x218A48C35FC4A5Dc865B2d864f69777B0f22c96e"  # svUSD on Unichain Sepoli
 SYSTEM = "0x8888888888888888888888888888888888888888"  # Lasna system contract: debt(address)
 MIN_LASNA_BAL = 5 * 10**17  # top up below 0.5 REACT
 TOPUP = "1ether"
-STATE = "/tmp/snapline-keeper.state.json"
+STATE = ".keeper/state.json"
 EV = None
 
 
